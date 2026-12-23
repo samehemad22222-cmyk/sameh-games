@@ -220,6 +220,18 @@
           <span class="text-[var(--muted-foreground)] font-medium">نقطة</span>
         </div>
 
+        <button id="leaderboard-open-btn" type="button" class="h-10 px-2.5 sm:px-3 rounded-xl bg-[var(--card)] border border-[var(--border)] flex items-center gap-1.5 text-xs font-bold text-[var(--foreground)] hover:border-[var(--primary)] transition-colors" aria-label="لوحة المتصدرين واسم اللاعب" title="المتصدرون واسم اللاعب">
+          <svg class="w-4 h-4 text-amber-500" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6"></path>
+            <path d="M18 9h1.5a2.5 2.5 0 0 0 0-5H18"></path>
+            <path d="M4 22h16"></path>
+            <path d="M10 14.66V17c0 .55-.47.98-.97 1.21C7.85 18.75 7 20.24 7 22"></path>
+            <path d="M14 14.66V17c0 .55.47.98.97 1.21C16.15 18.75 17 20.24 17 22"></path>
+            <path d="M18 2H6v7a6 6 0 0 0 12 0V2Z"></path>
+          </svg>
+          <span class="hidden lg:inline">المتصدرون</span>
+        </button>
+
         <button id="sound-toggle-btn" type="button" class="h-10 w-10 rounded-xl bg-[var(--card)] border border-[var(--border)] flex items-center justify-center text-[var(--foreground)] hover:border-[var(--primary)] transition-colors" aria-label="كتم أو تشغيل الصوت" title="تشغيل / كتم الصوت">
           <svg id="sound-icon-on" class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
             <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
@@ -233,7 +245,7 @@
           </svg>
         </button>
 
-        <button id="random-game-btn" type="button" class="h-10 px-3.5 rounded-xl font-bold text-xs sm:text-sm flex items-center gap-1.5 text-white shadow-sm transition-transform active:scale-95" style="background: linear-gradient(135deg, #ea580c, #d97706);">
+        <button id="random-game-btn" type="button" class="h-10 px-3 sm:px-3.5 rounded-xl font-bold text-xs sm:text-sm flex items-center gap-1.5 text-white shadow-sm transition-transform active:scale-95" style="background: linear-gradient(135deg, #ea580c, #d97706);">
           <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
             <polyline points="16 3 21 3 21 8"></polyline>
             <line x1="4" y1="20" x2="21" y2="3"></line>
@@ -241,7 +253,8 @@
             <line x1="15" y1="15" x2="21" y2="21"></line>
             <line x1="4" y1="4" x2="9" y2="9"></line>
           </svg>
-          <span>لعبة عشوائية</span>
+          <span class="hidden sm:inline">لعبة عشوائية</span>
+          <span class="sm:hidden">عشوائي</span>
         </button>
       </div>
     </div>
@@ -256,12 +269,12 @@
       <div class="relative overflow-hidden rounded-3xl border border-[var(--border)] shadow-sm" style="background: linear-gradient(125deg, #0f172a 0%, #115e59 58%, #0369a1 100%);">
         <div class="relative z-10 grid grid-cols-1 md:grid-cols-12 gap-6 items-center p-6 sm:p-10">
           <div class="md:col-span-7 space-y-4 text-white">
-            <div class="text-xs font-bold tracking-wide text-amber-300">مختارة لك اليوم</div>
+            <div class="text-xs font-bold tracking-wide text-amber-300">تحديث جديد • 10 ألعاب كاملة</div>
             <h1 class="text-3xl sm:text-4xl lg:text-5xl font-black leading-tight">
               أهلاً بك في ألعاب سامح
             </h1>
             <p class="text-sm sm:text-base text-slate-200 max-w-xl leading-relaxed">
-              تشكيلة ممتعة من الألعاب الكلاسيكية والسريعة المصممة للكمبيوتر والموبايل. اختر لعبتك، اجمع أعلى النقاط، وتحدَّ نفسك أو أصدقاءك في ثوانٍ.
+              تشكيلة ممتعة من الألعاب الكلاسيكية والسريعة المصممة للكمبيوتر والموبايل. اختر لعبتك، سجّل اسمك في لوحة المتصدرين، وتحدَّ نفسك أو أصدقاءك في ثوانٍ.
             </p>
             <div class="flex flex-wrap items-center gap-3 pt-1">
               <button id="hero-play-btn" type="button" class="h-11 px-6 rounded-xl bg-amber-400 hover:bg-amber-300 text-slate-950 font-extrabold text-sm flex items-center gap-2 shadow-lg transition-transform active:scale-95">
@@ -271,7 +284,7 @@
                 <span>ابدأ بلعبة كاسر الطوب</span>
               </button>
               <button id="hero-browse-btn" type="button" class="h-11 px-5 rounded-xl bg-white/10 hover:bg-white/20 text-white border border-white/20 font-bold text-sm transition-colors">
-                تصفح الـ 6 ألعاب
+                تصفح الـ 10 ألعاب
               </button>
             </div>
             <div class="flex flex-wrap items-center gap-x-6 gap-y-2 pt-3 text-xs text-slate-200/90 font-medium">
@@ -444,6 +457,56 @@
 
   </main>
 
+  <!-- ================= LEADERBOARD & PLAYER MODAL ================= -->
+  <div id="leaderboard-modal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/65 backdrop-blur-sm" role="dialog" aria-modal="true" aria-labelledby="lb-modal-title">
+    <div class="surface-card rounded-2xl w-full max-w-lg max-h-[88vh] flex flex-col overflow-hidden shadow-2xl">
+      <div class="flex items-center justify-between gap-3 px-5 py-4 border-b border-[var(--border)]">
+        <div class="flex items-center gap-2.5">
+          <div class="w-9 h-9 rounded-xl bg-amber-500/15 text-amber-500 flex items-center justify-center">
+            <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6"></path>
+              <path d="M18 9h1.5a2.5 2.5 0 0 0 0-5H18"></path>
+              <path d="M4 22h16"></path>
+              <path d="M18 2H6v7a6 6 0 0 0 12 0V2Z"></path>
+            </svg>
+          </div>
+          <div>
+            <h2 id="lb-modal-title" class="text-base font-black text-[var(--foreground)]">المتصدرون وسجل اللعب</h2>
+            <p id="lb-visits-text" class="text-xs text-[var(--muted-foreground)] tabular-nums">زيارات هذا الجهاز: 1</p>
+          </div>
+        </div>
+        <button id="leaderboard-close-btn" type="button" class="h-9 w-9 rounded-xl border border-[var(--border)] flex items-center justify-center hover:border-[var(--primary)]" aria-label="إغلاق">
+          <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+        </button>
+      </div>
+
+      <div class="p-5 overflow-y-auto space-y-5 flex-1">
+        <!-- Player Name Input -->
+        <div class="space-y-2">
+          <label for="player-name-input" class="block text-xs font-bold text-[var(--foreground)]">اسم اللاعب (يظهر في السجل والمتصدرين)</label>
+          <div class="flex items-center gap-2">
+            <input id="player-name-input" type="text" maxlength="20" placeholder="اكتب اسمك (مثال: سامح)" class="flex-1 h-10 px-3 rounded-xl bg-[var(--background)] border border-[var(--border)] text-sm text-[var(--foreground)] placeholder:text-[var(--muted-foreground)] focus:outline-none focus:border-[var(--primary)]" />
+            <button id="player-name-save-btn" type="button" class="h-10 px-4 rounded-xl bg-[var(--primary)] text-[var(--primary-foreground)] text-xs font-bold shrink-0">حفظ</button>
+          </div>
+          <p id="player-name-saved-msg" class="hidden text-xs text-emerald-500 font-bold">تم حفظ اسم اللاعب بنجاح ✓</p>
+        </div>
+
+        <!-- Tabs -->
+        <div class="flex items-center gap-2 border-b border-[var(--border)] pb-2">
+          <button type="button" data-lb-tab="top" class="h-8 px-3 rounded-lg text-xs font-bold bg-[var(--primary)] text-[var(--primary-foreground)]">أعلى النتائج</button>
+          <button type="button" data-lb-tab="recent" class="h-8 px-3 rounded-lg text-xs font-bold text-[var(--muted-foreground)]">آخر من لعب</button>
+        </div>
+
+        <div id="lb-content" class="space-y-2 text-sm"></div>
+
+        <div class="rounded-xl p-3 bg-[var(--background)] border border-[var(--border)] text-xs text-[var(--muted-foreground)] leading-relaxed">
+          <strong class="text-[var(--foreground)]">ملحوظة:</strong>
+          السجل والزيارات حالياً محفوظة داخل هذا المتصفح فقط. لمعرفة زوار الموقع الحقيقيين عبر جميع الأجهزة، اربط أداة إحصائيات مجانية مثل <strong>GoatCounter</strong> أو <strong>Firebase</strong>.
+        </div>
+      </div>
+    </div>
+  </div>
+
   <script>
     (function () {
       'use strict';
@@ -451,20 +514,30 @@
       // ================================================================
       // Storage helpers (safe inside sandboxed iframes)
       // ================================================================
-      const STORAGE_KEY = 'sameh_games_state_v1';
-      let state = { best: {}, played: {}, muted: false };
+      const STORAGE_KEY = 'sameh_games_state_v2';
+      let state = { best: {}, bestByPlayer: {}, played: {}, history: [], playerName: '', visits: 0, muted: false };
+
+      function escapeHtml(str) {
+        return String(str || '').replace(/[&<>"']/g, ch => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[ch]));
+      }
 
       function loadState() {
         try {
-          const raw = localStorage.getItem(STORAGE_KEY);
+          const raw = localStorage.getItem(STORAGE_KEY) || localStorage.getItem('sameh_games_state_v1');
           if (raw) {
             const parsed = JSON.parse(raw);
             if (parsed && typeof parsed === 'object') {
               state.best = parsed.best || {};
+              state.bestByPlayer = parsed.bestByPlayer || {};
               state.played = parsed.played || {};
+              state.history = Array.isArray(parsed.history) ? parsed.history.slice(0, 40) : [];
+              state.playerName = typeof parsed.playerName === 'string' ? parsed.playerName.trim().slice(0, 20) : '';
+              state.visits = Number(parsed.visits || 0);
               state.muted = Boolean(parsed.muted);
             }
           }
+          state.visits += 1;
+          saveState();
         } catch (e) {}
       }
 
@@ -474,16 +547,42 @@
         } catch (e) {}
       }
 
+      function getPlayerName() {
+        return state.playerName || 'لاعب زائر';
+      }
+
       function getBest(id) {
         return Number(state.best[id] || 0);
       }
 
+      function logGameHistory(id, score) {
+        const s = Math.floor(Number(score || 0));
+        if (s <= 0) return;
+        const g = GAMES.find(x => x.id === id);
+        if (!g) return;
+        const last = state.history[0];
+        // Avoid spamming duplicate consecutive identical logs within 20s
+        if (last && last.gameId === id && last.score === s && last.name === getPlayerName() && (Date.now() - last.ts) < 20000) return;
+        state.history.unshift({
+          name: getPlayerName(),
+          gameId: id,
+          gameTitle: g.title,
+          score: s,
+          ts: Date.now(),
+        });
+        state.history = state.history.slice(0, 40);
+        saveState();
+      }
+
       function recordScore(id, score) {
         state.played[id] = true;
+        const s = Math.floor(Number(score || 0));
         let isNew = false;
-        if (score > getBest(id)) {
-          state.best[id] = Math.floor(score);
+        if (s > getBest(id)) {
+          state.best[id] = s;
+          state.bestByPlayer[id] = { name: getPlayerName(), score: s, ts: Date.now() };
           isNew = true;
+          logGameHistory(id, s);
         }
         saveState();
         updateHeaderStats();
@@ -835,6 +934,143 @@
               </g>
             </svg>`
         },
+        {
+          id: 'wordle',
+          title: 'خمّن الكلمة',
+          subtitle: 'اكتشف الكلمة العربية السرية من 5 حروف في 6 محاولات',
+          category: 'puzzle',
+          categoryLabel: 'ألغاز',
+          difficulty: 'متوسطة',
+          scoreUnit: 'نقطة',
+          hint: 'اكتب كلمة من 5 حروف باستخدام لوحة المفاتيح العربية على الشاشة. الأخضر: مكان صحيح، الأصفر: حرف موجود بمكان آخر.',
+          coverSvg: `
+            <svg viewBox="0 0 360 210" class="w-full h-full object-cover" aria-hidden="true">
+              <defs>
+                <linearGradient id="covWordBg" x1="0" y1="0" x2="1" y2="1">
+                  <stop offset="0%" stop-color="#14532d"/><stop offset="100%" stop-color="#0f172a"/>
+                </linearGradient>
+              </defs>
+              <rect width="360" height="210" fill="url(#covWordBg)"/>
+              <g font-family="system-ui, sans-serif" font-weight="900" text-anchor="middle" font-size="26">
+                <rect x="64" y="42" width="44" height="46" rx="8" fill="#10b981"/>
+                <text x="86" y="74" fill="#ffffff">س</text>
+                <rect x="114" y="42" width="44" height="46" rx="8" fill="#eab308"/>
+                <text x="136" y="74" fill="#1e293b">ح</text>
+                <rect x="164" y="42" width="44" height="46" rx="8" fill="#334155"/>
+                <text x="186" y="74" fill="#f8fafc">ر</text>
+                <rect x="214" y="42" width="44" height="46" rx="8" fill="#10b981"/>
+                <text x="236" y="74" fill="#ffffff">ب</text>
+                <rect x="264" y="42" width="44" height="46" rx="8" fill="#10b981"/>
+                <text x="286" y="74" fill="#ffffff">م</text>
+
+                <rect x="64" y="100" width="44" height="46" rx="8" fill="#10b981"/>
+                <text x="86" y="132" fill="#ffffff">ة</text>
+                <rect x="114" y="100" width="44" height="46" rx="8" fill="#10b981"/>
+                <text x="136" y="132" fill="#ffffff">م</text>
+                <rect x="164" y="100" width="44" height="46" rx="8" fill="#10b981"/>
+                <text x="186" y="132" fill="#ffffff">ا</text>
+                <rect x="214" y="100" width="44" height="46" rx="8" fill="#10b981"/>
+                <text x="236" y="132" fill="#ffffff">م</text>
+                <rect x="264" y="100" width="44" height="46" rx="8" fill="#10b981"/>
+                <text x="286" y="132" fill="#ffffff">ح</text>
+              </g>
+              <rect x="120" y="164" width="120" height="8" rx="4" fill="#34d399" opacity="0.55"/>
+            </svg>`
+        },
+        {
+          id: 'flappy',
+          title: 'طائر النجوم',
+          subtitle: 'حلّق بين البوابات واجمع الحلقات الذهبية',
+          category: 'arcade',
+          categoryLabel: 'أركيد',
+          difficulty: 'حماسية',
+          scoreUnit: 'نقطة',
+          hint: 'اضغط بالماوس أو المس الشاشة أو اضغط زر Space للقفز والحفاظ على ارتفاع الطائر.',
+          coverSvg: `
+            <svg viewBox="0 0 360 210" class="w-full h-full object-cover" aria-hidden="true">
+              <defs>
+                <linearGradient id="covFlapBg" x1="0" y1="0" x2="0" y2="1">
+                  <stop offset="0%" stop-color="#0284c7"/><stop offset="100%" stop-color="#7dd3fc"/>
+                </linearGradient>
+              </defs>
+              <rect width="360" height="210" fill="url(#covFlapBg)"/>
+              <circle cx="80" cy="48" r="22" fill="#ffffff" opacity="0.55"/>
+              <circle cx="102" cy="46" r="18" fill="#ffffff" opacity="0.55"/>
+              <circle cx="290" cy="54" r="20" fill="#ffffff" opacity="0.4"/>
+              <!-- Pipes -->
+              <rect x="232" y="0" width="44" height="62" rx="4" fill="#10b981"/>
+              <rect x="226" y="50" width="56" height="16" rx="5" fill="#059669"/>
+              <rect x="232" y="136" width="44" height="74" rx="4" fill="#10b981"/>
+              <rect x="226" y="136" width="56" height="16" rx="5" fill="#059669"/>
+              <!-- Golden ring -->
+              <circle cx="254" cy="99" r="16" fill="none" stroke="#facc15" stroke-width="5"/>
+              <!-- Bird -->
+              <g transform="translate(128 102)">
+                <ellipse cx="0" cy="0" rx="22" ry="17" fill="#f59e0b"/>
+                <ellipse cx="-6" cy="5" rx="11" ry="7" fill="#fde68a"/>
+                <circle cx="10" cy="-5" r="6" fill="#ffffff"/>
+                <circle cx="12" cy="-5" r="2.8" fill="#0f172a"/>
+                <polygon points="18,-2 31,3 18,8" fill="#ef4444"/>
+              </g>
+              <rect x="0" y="190" width="360" height="20" fill="#0f766e"/>
+            </svg>`
+        },
+        {
+          id: 'colormatch',
+          title: 'تحدي الألوان',
+          subtitle: 'هل يطابق معنى الكلمة لونها الحقيقي؟ أسرع!',
+          category: 'reflex',
+          categoryLabel: 'سرعة',
+          difficulty: 'سريعة',
+          scoreUnit: 'نقطة',
+          hint: 'اضغط «متطابق» أو السهم الأيمن إذا طابق معنى الكلمة لون الحبر، أو «مختلف» والسهم الأيسر إذا اختلفا.',
+          coverSvg: `
+            <svg viewBox="0 0 360 210" class="w-full h-full object-cover" aria-hidden="true">
+              <defs>
+                <linearGradient id="covColBg" x1="0" y1="0" x2="1" y2="1">
+                  <stop offset="0%" stop-color="#1e293b"/><stop offset="100%" stop-color="#0f172a"/>
+                </linearGradient>
+              </defs>
+              <rect width="360" height="210" fill="url(#covColBg)"/>
+              <circle cx="70" cy="52" r="46" fill="#f43f5e" opacity="0.22"/>
+              <circle cx="290" cy="158" r="52" fill="#38bdf8" opacity="0.22"/>
+              <rect x="68" y="34" width="224" height="84" rx="18" fill="#ffffff"/>
+              <text x="180" y="88" text-anchor="middle" fill="#0ea5e9" font-family="system-ui, sans-serif" font-size="40" font-weight="900">أحمر</text>
+              <rect x="76" y="138" width="96" height="40" rx="12" fill="#10b981"/>
+              <text x="124" y="164" text-anchor="middle" fill="#ffffff" font-family="system-ui, sans-serif" font-size="16" font-weight="800">متطابق ✓</text>
+              <rect x="188" y="138" width="96" height="40" rx="12" fill="#f43f5e"/>
+              <text x="236" y="164" text-anchor="middle" fill="#ffffff" font-family="system-ui, sans-serif" font-size="16" font-weight="800">مختلف ✗</text>
+            </svg>`
+        },
+        {
+          id: 'mathrush',
+          title: 'سباق الحساب',
+          subtitle: 'أجب عن أكبر عدد من المسائل في 60 ثانية',
+          category: 'brain',
+          categoryLabel: 'ذكاء',
+          difficulty: 'متدرجة',
+          scoreUnit: 'نقطة',
+          hint: 'اختر الإجابة الصحيحة بسرعة بالضغط عليها أو بأرقام الكيبورد من 1 إلى 4. الإجابات المتتالية تضاعف نقاطك!',
+          coverSvg: `
+            <svg viewBox="0 0 360 210" class="w-full h-full object-cover" aria-hidden="true">
+              <defs>
+                <linearGradient id="covMathBg" x1="0" y1="0" x2="1" y2="1">
+                  <stop offset="0%" stop-color="#0f766e"/><stop offset="100%" stop-color="#1d4ed8"/>
+                </linearGradient>
+              </defs>
+              <rect width="360" height="210" fill="url(#covMathBg)"/>
+              <text x="58" y="54" fill="#99f6e4" opacity="0.35" font-size="36" font-weight="900">+</text>
+              <text x="294" y="64" fill="#bfdbfe" opacity="0.35" font-size="36" font-weight="900">×</text>
+              <rect x="64" y="42" width="232" height="72" rx="16" fill="#0f172a" opacity="0.72" stroke="#5eead4" stroke-width="2"/>
+              <text x="180" y="90" text-anchor="middle" fill="#ffffff" font-family="system-ui, sans-serif" font-size="34" font-weight="900" direction="ltr">12 + 9 = ?</text>
+              <g font-family="system-ui, sans-serif" font-weight="900" font-size="22" text-anchor="middle">
+                <rect x="64" y="130" width="108" height="46" rx="12" fill="#ffffff" opacity="0.92"/>
+                <text x="118" y="160" fill="#0f172a">19</text>
+                <rect x="188" y="130" width="108" height="46" rx="12" fill="#facc15"/>
+                <text x="242" y="160" fill="#422006">21</text>
+              </g>
+            </svg>`
+        },
       ];
 
       // ================================================================
@@ -1056,11 +1292,16 @@
           memory: launchMemory,
           puzzle2048: launch2048,
           meteor: launchMeteor,
+          wordle: launchWordle,
+          flappy: launchFlappy,
+          colormatch: launchColorMatch,
+          mathrush: launchMathRush,
         };
 
         const result = launchers[id](gameMount, {
           setHud,
           recordScore: (s) => recordScore(id, s),
+          logSession: (s) => logGameHistory(id, s),
           getBest: () => getBest(id),
         });
 
@@ -2837,6 +3078,1006 @@
       }
 
       // ================================================================
+      // ================================================================
+      // GAME 7: ARABIC WORDLE (خمّن الكلمة)
+      // ================================================================
+      function launchWordle(mount, ctx) {
+        const WORDS = [
+          'مدرسة', 'مكتبة', 'حديقة', 'مدينة', 'سفينة',
+          'جزيرة', 'طائرة', 'سيارة', 'بركان', 'صحراء',
+          'فراشة', 'تفاحة', 'خريطة', 'قراءة', 'كتابة',
+          'رياضة', 'سباحة', 'صداقة', 'سعادة', 'حكاية',
+          'ثلاجة', 'شجاعة', 'غسالة', 'دراجة', 'سحابة',
+          'مصباح', 'تاريخ', 'مفتاح', 'صندوق', 'ميدان',
+          'فانوس', 'بستان', 'تمساح', 'غزالة', 'زرافة',
+          'حمامة', 'ثعبان', 'فنجان', 'وسادة', 'حقيبة',
+        ];
+        const HINTS = {
+          'مدرسة': 'مكان نذهب إليه للتعلم والدراسة',
+          'مكتبة': 'مكان مليء بالكتب والقصص',
+          'حديقة': 'مكان أخضر فيه أشجار وزهور',
+          'مدينة': 'مكان كبير به شوارع ومبانٍ كثيرة',
+          'سفينة': 'تبحر فوق مياه البحر والمحيط',
+          'جزيرة': 'أرض يحيط بها الماء من كل جهة',
+          'طائرة': 'تحلّق بنا عالياً في السماء',
+          'سيارة': 'وسيلة مواصلات بأربع عجلات',
+          'بركان': 'جبل يخرج منه الدخان والحمم',
+          'صحراء': 'أرض واسعة رمالها ذهبية وحارة',
+          'فراشة': 'حشرة رقيقة بأجنحة ملونة جميلة',
+          'تفاحة': 'فاكهة لذيذة حمراء أو خضراء',
+          'خريطة': 'تساعدنا على معرفة الأماكن والطرق',
+          'قراءة': 'هواية مفيدة مع الكتب والمجلات',
+          'كتابة': 'نمارسها بالقلم على الورق أو الكيبورد',
+          'رياضة': 'مفيدة للجسم وتجمع بين الحركة واللعب',
+          'سباحة': 'رياضة نمارسها في الماء',
+          'صداقة': 'علاقة جميلة بين الأصدقاء',
+          'سعادة': 'شعور الفرح والبهجة والسرور',
+          'حكاية': 'قصة ممتعة نسمعها أو نقرؤها',
+          'ثلاجة': 'جهاز في المطبخ يحفظ الطعام بارداً',
+          'شجاعة': 'عدم الخوف ومواجهة الصعاب',
+          'غسالة': 'جهاز منزلي لتنظيف الملابس',
+          'دراجة': 'لها عجلتان ونقودها بالبدالات',
+          'سحابة': 'تسبح في السماء وتحمل المطر',
+          'مصباح': 'ينير لنا الغرفة في الظلام',
+          'تاريخ': 'علم يحكي قصص الماضي والأجداد',
+          'مفتاح': 'نفتح به الباب أو القفل',
+          'صندوق': 'نحفظ داخله الأشياء والهدايا',
+          'ميدان': 'ساحة واسعة في وسط المدينة',
+          'فانوس': 'يضيء بألوان جميلة في رمضان',
+          'بستان': 'أرض مزروعة بالأشجار والفواكه',
+          'تمساح': 'زاحف قوي يعيش في الأنهار',
+          'غزالة': 'حيوان رشيق وسريع جداً',
+          'زرافة': 'أطول حيوان على وجه الأرض',
+          'حمامة': 'طائر مسالم يرمز إلى السلام',
+          'ثعبان': 'كائن طويل يزحف بدون أرجل',
+          'فنجان': 'نشرب فيه القهوة الساخنة',
+          'وسادة': 'نضع رأسنا عليها عند النوم',
+          'حقيبة': 'نحمل فيها الكتب أو الأغراض',
+        };
+        const KB_ROWS = [
+          ['ض', 'ص', 'ث', 'ق', 'ف', 'غ', 'ع', 'ه', 'خ', 'ح', 'ج', 'د'],
+          ['ش', 'س', 'ي', 'ب', 'ل', 'ا', 'ت', 'ن', 'م', 'ك', 'ط'],
+          ['إرسال', 'ئ', 'ء', 'ر', 'و', 'ز', 'ة', 'ذ', 'حذف'],
+        ];
+
+        let target, guesses, current, over, streak, score, hintUsed, keyState;
+
+        mount.innerHTML = `
+          <div class="w-full max-w-lg space-y-3">
+            <div class="flex flex-wrap items-center justify-between gap-2 text-xs">
+              <div id="wl-hint-box" class="text-[var(--muted-foreground)] font-medium">اضغط «تلميح» إذا احتجت مساعدة</div>
+              <button id="wl-hint-btn" type="button" class="h-8 px-3 rounded-lg border border-[var(--border)] bg-[var(--background)] font-bold hover:border-amber-400 text-amber-500 shrink-0">تلميح 💡</button>
+            </div>
+            <div id="wl-board" class="grid grid-rows-6 gap-1.5 sm:gap-2 max-w-[310px] mx-auto w-full" dir="rtl"></div>
+            <div id="wl-msg" class="text-center text-xs sm:text-sm font-extrabold min-h-[22px]"></div>
+            <div id="wl-kb" class="space-y-1.5 select-none" dir="rtl"></div>
+          </div>
+        `;
+
+        const boardEl = mount.querySelector('#wl-board');
+        const msgEl = mount.querySelector('#wl-msg');
+        const kbEl = mount.querySelector('#wl-kb');
+        const hintBox = mount.querySelector('#wl-hint-box');
+        const hintBtn = mount.querySelector('#wl-hint-btn');
+
+        function normalizeChar(ch) {
+          if ('أإآ'.includes(ch)) return 'ا';
+          if (ch === 'ى') return 'ي';
+          if (ch === 'ؤ') return 'و';
+          return ch;
+        }
+
+        function evalGuess(guess, ans) {
+          const res = Array(5).fill('absent');
+          const pool = ans.split('');
+          for (let i = 0; i < 5; i++) {
+            if (guess[i] === ans[i]) {
+              res[i] = 'correct';
+              pool[i] = null;
+            }
+          }
+          for (let i = 0; i < 5; i++) {
+            if (res[i] === 'correct') continue;
+            const idx = pool.indexOf(guess[i]);
+            if (idx !== -1) {
+              res[i] = 'present';
+              pool[idx] = null;
+            }
+          }
+          return res;
+        }
+
+        function renderBoard() {
+          boardEl.innerHTML = '';
+          for (let r = 0; r < 6; r++) {
+            const row = document.createElement('div');
+            row.className = 'grid grid-cols-5 gap-1.5 sm:gap-2';
+            const gWord = guesses[r];
+            const evals = gWord ? evalGuess(gWord, target) : null;
+            for (let c = 0; c < 5; c++) {
+              const cell = document.createElement('div');
+              let ch = '';
+              let cls = 'aspect-square rounded-xl border-2 flex items-center justify-center text-xl sm:text-2xl font-black transition-all ';
+              if (gWord) {
+                ch = gWord[c];
+                if (evals[c] === 'correct') cls += 'bg-emerald-500 border-emerald-500 text-white';
+                else if (evals[c] === 'present') cls += 'bg-amber-400 border-amber-400 text-slate-950';
+                else cls += 'bg-slate-600 border-slate-600 text-white';
+              } else if (r === guesses.length && !over) {
+                ch = current[c] || '';
+                cls += ch ? 'bg-[var(--card)] border-[var(--primary)] text-[var(--foreground)] tile-pop' : 'bg-[var(--background)] border-[var(--border)]';
+              } else {
+                cls += 'bg-[var(--background)] border-[var(--border)]/70';
+              }
+              cell.className = cls;
+              cell.textContent = ch;
+              row.appendChild(cell);
+            }
+            boardEl.appendChild(row);
+          }
+        }
+
+        function renderKb() {
+          kbEl.innerHTML = '';
+          KB_ROWS.forEach(rowKeys => {
+            const rEl = document.createElement('div');
+            rEl.className = 'flex items-center justify-center gap-1';
+            rowKeys.forEach(k => {
+              const b = document.createElement('button');
+              b.type = 'button';
+              const isWide = k === 'إرسال' || k === 'حذف';
+              const st = keyState[k];
+              let colorCls = 'bg-[var(--background)] border-[var(--border)] text-[var(--foreground)] hover:border-[var(--primary)]';
+              if (st === 'correct') colorCls = 'bg-emerald-500 border-emerald-500 text-white';
+              else if (st === 'present') colorCls = 'bg-amber-400 border-amber-400 text-slate-950';
+              else if (st === 'absent') colorCls = 'bg-slate-600/80 border-slate-600 text-white/85';
+              b.className = `${isWide ? 'px-2.5 sm:px-3.5 text-xs' : 'flex-1 max-w-[38px] text-sm sm:text-base'} h-10 sm:h-11 rounded-lg border font-bold active:scale-95 transition-transform ${colorCls}`;
+              b.textContent = k;
+              b.addEventListener('click', () => handleInput(k));
+              rEl.appendChild(b);
+            });
+            kbEl.appendChild(rEl);
+          });
+        }
+
+        function handleInput(k) {
+          if (over) {
+            if (k === 'إرسال') newRound(false);
+            return;
+          }
+          if (k === 'حذف') {
+            if (current.length > 0) {
+              current = current.slice(0, -1);
+              SFX.flip();
+              renderBoard();
+            }
+            return;
+          }
+          if (k === 'إرسال') {
+            if (current.length < 5) {
+              msgEl.textContent = 'اكتب 5 حروف أولاً';
+              msgEl.className = 'text-center text-xs sm:text-sm font-extrabold min-h-[22px] text-amber-500';
+              SFX.wrong();
+              return;
+            }
+            guesses.push(current);
+            const ev = evalGuess(current, target);
+            const priority = { absent: 1, present: 2, correct: 3 };
+            for (let i = 0; i < 5; i++) {
+              const ch = current[i];
+              if (!keyState[ch] || priority[ev[i]] > priority[keyState[ch]]) {
+                keyState[ch] = ev[i];
+              }
+            }
+            const guessedWord = current;
+            current = '';
+            renderBoard();
+            renderKb();
+
+            if (guessedWord === target) {
+              over = true;
+              streak++;
+              const pts = Math.max(20, (7 - guesses.length) * 25 - (hintUsed ? 20 : 0) + (streak - 1) * 10);
+              score += pts;
+              const isNew = ctx.recordScore(score);
+              ctx.setHud({ score, best: isNew ? score : ctx.getBest(), extra: `سلسلة: ${streak}` });
+              msgEl.textContent = `رائع! عرفت الكلمة «${target}» (+${pts} نقطة) — اضغط إعادة لجولة جديدة`;
+              msgEl.className = 'text-center text-xs sm:text-sm font-extrabold min-h-[22px] text-emerald-500';
+              SFX.win();
+            } else if (guesses.length >= 6) {
+              over = true;
+              streak = 0;
+              ctx.logSession(score);
+              ctx.setHud({ score, best: ctx.getBest(), extra: `انتهت` });
+              msgEl.textContent = `الكلمة الصحيحة هي: «${target}» — اضغط إعادة وحاول مجدداً`;
+              msgEl.className = 'text-center text-xs sm:text-sm font-extrabold min-h-[22px] text-rose-500';
+              SFX.over();
+            } else {
+              msgEl.textContent = `محاولة ${guesses.length} من 6`;
+              msgEl.className = 'text-center text-xs sm:text-sm font-extrabold min-h-[22px] text-[var(--muted-foreground)]';
+              SFX.point();
+            }
+            return;
+          }
+          if (current.length < 5 && k.length === 1) {
+            current += normalizeChar(k);
+            SFX.click();
+            renderBoard();
+          }
+        }
+
+        function onKey(e) {
+          if (e.target && (e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA')) return;
+          if (e.key === 'Backspace') { e.preventDefault(); handleInput('حذف'); }
+          else if (e.key === 'Enter') { e.preventDefault(); handleInput('إرسال'); }
+          else if (/^[\u0621-\u064A]$/.test(e.key)) {
+            e.preventDefault();
+            handleInput(normalizeChar(e.key));
+          }
+        }
+
+        function newRound(resetScore = false) {
+          target = WORDS[Math.floor(Math.random() * WORDS.length)];
+          guesses = [];
+          current = '';
+          over = false;
+          hintUsed = false;
+          keyState = {};
+          if (resetScore) { score = 0; streak = 0; }
+          hintBox.textContent = 'اضغط «تلميح» إذا احتجت مساعدة';
+          hintBtn.disabled = false;
+          hintBtn.classList.remove('opacity-40');
+          msgEl.textContent = 'خمّن الكلمة من 5 حروف!';
+          msgEl.className = 'text-center text-xs sm:text-sm font-extrabold min-h-[22px] text-[var(--muted-foreground)]';
+          ctx.setHud({ score, best: ctx.getBest(), extra: `سلسلة: ${streak}` });
+          renderBoard();
+          renderKb();
+        }
+
+        hintBtn.addEventListener('click', () => {
+          if (over || hintUsed) return;
+          hintUsed = true;
+          SFX.bonus();
+          hintBox.textContent = `التلميح: ${HINTS[target] || 'كلمة عربية شائعة'} (أول حرف: ${target[0]})`;
+          hintBtn.disabled = true;
+          hintBtn.classList.add('opacity-40');
+        });
+
+        window.addEventListener('keydown', onKey);
+        score = 0;
+        streak = 0;
+        newRound(true);
+
+        return {
+          restart: () => newRound(false),
+          cleanup: () => window.removeEventListener('keydown', onKey),
+        };
+      }
+
+      // ================================================================
+      // GAME 8: FLAPPY STAR (طائر النجوم)
+      // ================================================================
+      function launchFlappy(mount, ctx) {
+        const W = 440;
+        const H = 500;
+        const GROUND_H = 52;
+
+        mount.innerHTML = `
+          <div id="flp-wrap" class="relative w-full max-w-[440px] aspect-[44/50] rounded-xl overflow-hidden border border-[var(--border)] shadow-inner">
+            <canvas id="flp-canvas" width="${W}" height="${H}" class="game-canvas w-full h-full"></canvas>
+          </div>
+        `;
+
+        const wrap = mount.querySelector('#flp-wrap');
+        const canvas = mount.querySelector('#flp-canvas');
+        const g = canvas.getContext('2d');
+
+        let bird, pipes, rings, score, best, running, gameOverFlag, spawnTimer, rafId, lastTime, groundOffset;
+        const clouds = [
+          { x: 60, y: 78, s: 1.0 },
+          { x: 240, y: 120, s: 0.8 },
+          { x: 380, y: 65, s: 1.15 },
+        ];
+
+        function reset(autoStart = false) {
+          const old = wrap.querySelector('.game-overlay');
+          if (old) old.remove();
+          bird = { x: 118, y: H / 2 - 20, vy: 0, r: 15 };
+          pipes = [];
+          rings = [];
+          score = 0;
+          spawnTimer = 1.0;
+          groundOffset = 0;
+          gameOverFlag = false;
+          running = autoStart;
+          best = ctx.getBest();
+          ctx.setHud({ score: 0, best, extra: 'حلقات: 0' });
+          if (!autoStart) {
+            createCanvasOverlay(wrap, {
+              title: 'طائر النجوم',
+              subtitle: 'اضغط أو المس الشاشة أو اضغط Space للقفز، واعبر بين البوابات مع التقاط الحلقات الذهبية!',
+              buttonText: 'انطلق!',
+              onAction: () => {
+                running = true;
+                flap();
+                lastTime = performance.now();
+              }
+            });
+          } else {
+            lastTime = performance.now();
+            flap();
+          }
+        }
+
+        function flap() {
+          if (!running || gameOverFlag) return;
+          bird.vy = -315;
+          SFX.flip();
+        }
+
+        function spawnPipe() {
+          const gap = Math.max(122, 152 - Math.min(28, score * 1.1));
+          const minTop = 58;
+          const maxTop = H - GROUND_H - gap - 58;
+          const topH = minTop + Math.random() * Math.max(20, maxTop - minTop);
+          pipes.push({ x: W + 20, w: 60, topH, gap, passed: false });
+          if (Math.random() < 0.72) {
+            rings.push({ x: W + 50, y: topH + gap / 2, collected: false });
+          }
+        }
+
+        function crash() {
+          if (gameOverFlag) return;
+          running = false;
+          gameOverFlag = true;
+          SFX.over();
+          const isNew = ctx.recordScore(score);
+          ctx.logSession(score);
+          createCanvasOverlay(wrap, {
+            title: isNew && score > 0 ? 'رقم قياسي جديد!' : 'انتهت الرحلة',
+            subtitle: `حققت ${score} نقطة. كل حلقة ذهبية تمنحك +2 نقطة إضافية!`,
+            buttonText: 'العب مجدداً',
+            onAction: () => reset(true),
+          });
+        }
+
+        function update(dt) {
+          for (const c of clouds) {
+            c.x -= (running ? 26 : 12) * c.s * dt;
+            if (c.x < -70) c.x = W + 60;
+          }
+
+          if (!running) {
+            bird.y = H / 2 - 20 + Math.sin(performance.now() * 0.005) * 9;
+            return;
+          }
+
+          const speed = 158 + Math.min(95, score * 2.2);
+          groundOffset = (groundOffset + speed * dt) % 32;
+
+          bird.vy += 860 * dt;
+          bird.y += bird.vy * dt;
+
+          if (bird.y - bird.r < 0) {
+            bird.y = bird.r;
+            bird.vy = 0;
+          }
+          if (bird.y + bird.r >= H - GROUND_H) {
+            bird.y = H - GROUND_H - bird.r;
+            return crash();
+          }
+
+          spawnTimer -= dt;
+          if (spawnTimer <= 0) {
+            spawnTimer = Math.max(1.22, 1.72 - Math.min(0.45, score * 0.015));
+            spawnPipe();
+          }
+
+          for (let i = pipes.length - 1; i >= 0; i--) {
+            const p = pipes[i];
+            p.x -= speed * dt;
+            if (!p.passed && p.x + p.w < bird.x) {
+              p.passed = true;
+              score += 1;
+              SFX.point();
+              const isNew = ctx.recordScore(score);
+              ctx.setHud({ score, best: isNew ? score : ctx.getBest() });
+            }
+            const hitX = bird.x + bird.r - 4 > p.x && bird.x - bird.r + 4 < p.x + p.w;
+            const hitY = bird.y - bird.r + 3 < p.topH || bird.y + bird.r - 3 > p.topH + p.gap;
+            if (hitX && hitY) return crash();
+            if (p.x + p.w < -20) pipes.splice(i, 1);
+          }
+
+          for (let i = rings.length - 1; i >= 0; i--) {
+            const r = rings[i];
+            r.x -= speed * dt;
+            if (!r.collected && Math.hypot(r.x - bird.x, r.y - bird.y) < bird.r + 16) {
+              r.collected = true;
+              score += 2;
+              SFX.bonus();
+              const isNew = ctx.recordScore(score);
+              ctx.setHud({ score, best: isNew ? score : ctx.getBest() });
+            }
+            if (r.x < -30 || r.collected) rings.splice(i, 1);
+          }
+        }
+
+        function draw() {
+          const t = getThemeColors();
+          const sky = g.createLinearGradient(0, 0, 0, H - GROUND_H);
+          if (t.isLight) {
+            sky.addColorStop(0, '#0284c7');
+            sky.addColorStop(1, '#bae6fd');
+          } else {
+            sky.addColorStop(0, '#0f172a');
+            sky.addColorStop(1, '#0e7490');
+          }
+          g.fillStyle = sky;
+          g.fillRect(0, 0, W, H);
+
+          // Clouds
+          g.fillStyle = t.isLight ? 'rgba(255,255,255,0.68)' : 'rgba(255,255,255,0.14)';
+          for (const c of clouds) {
+            g.beginPath();
+            g.arc(c.x, c.y, 18 * c.s, 0, Math.PI * 2);
+            g.arc(c.x + 18 * c.s, c.y - 6 * c.s, 16 * c.s, 0, Math.PI * 2);
+            g.arc(c.x + 34 * c.s, c.y, 14 * c.s, 0, Math.PI * 2);
+            g.fill();
+          }
+
+          // Pipes
+          for (const p of pipes) {
+            const pg = g.createLinearGradient(p.x, 0, p.x + p.w, 0);
+            pg.addColorStop(0, '#059669');
+            pg.addColorStop(0.5, '#34d399');
+            pg.addColorStop(1, '#047857');
+            g.fillStyle = pg;
+            // Top
+            g.fillRect(p.x, 0, p.w, p.topH);
+            g.fillStyle = '#065f46';
+            g.beginPath();
+            g.roundRect(p.x - 5, p.topH - 18, p.w + 10, 18, 5);
+            g.fill();
+            // Bottom
+            const by = p.topH + p.gap;
+            g.fillStyle = pg;
+            g.fillRect(p.x, by, p.w, H - GROUND_H - by);
+            g.fillStyle = '#065f46';
+            g.beginPath();
+            g.roundRect(p.x - 5, by, p.w + 10, 18, 5);
+            g.fill();
+          }
+
+          // Rings
+          for (const r of rings) {
+            g.strokeStyle = '#facc15';
+            g.lineWidth = 5;
+            g.beginPath();
+            g.arc(r.x, r.y, 13, 0, Math.PI * 2);
+            g.stroke();
+          }
+
+          // Ground
+          g.fillStyle = '#0f766e';
+          g.fillRect(0, H - GROUND_H, W, GROUND_H);
+          g.fillStyle = '#14b8a6';
+          for (let x = -32; x < W + 32; x += 32) {
+            g.fillRect(x - groundOffset, H - GROUND_H, 16, 10);
+          }
+
+          // Bird
+          g.save();
+          g.translate(bird.x, bird.y);
+          const tilt = Math.max(-0.45, Math.min(0.85, bird.vy / 480));
+          g.rotate(tilt);
+          g.fillStyle = '#f59e0b';
+          g.beginPath();
+          g.ellipse(0, 0, 18, 14, 0, 0, Math.PI * 2);
+          g.fill();
+          g.fillStyle = '#fde68a';
+          g.beginPath();
+          g.ellipse(-5, 4, 9, 5.5, 0, 0, Math.PI * 2);
+          g.fill();
+          g.fillStyle = '#ffffff';
+          g.beginPath();
+          g.arc(7, -4, 5, 0, Math.PI * 2);
+          g.fill();
+          g.fillStyle = '#0f172a';
+          g.beginPath();
+          g.arc(8.5, -4, 2.4, 0, Math.PI * 2);
+          g.fill();
+          g.fillStyle = '#ef4444';
+          g.beginPath();
+          g.moveTo(14, -2);
+          g.lineTo(26, 2);
+          g.lineTo(14, 6);
+          g.closePath();
+          g.fill();
+          g.restore();
+
+          // Live score badge
+          if (running) {
+            g.fillStyle = 'rgba(15, 23, 42, 0.55)';
+            g.beginPath();
+            g.roundRect(W / 2 - 34, 16, 68, 34, 17);
+            g.fill();
+            g.fillStyle = '#ffffff';
+            g.font = '900 20px system-ui';
+            g.textAlign = 'center';
+            g.textBaseline = 'middle';
+            g.fillText(String(score), W / 2, 34);
+          }
+        }
+
+        function loop(now) {
+          const dt = Math.min(0.035, (now - lastTime) / 1000 || 0);
+          lastTime = now;
+          update(dt);
+          draw();
+          rafId = requestAnimationFrame(loop);
+        }
+
+        function onPointerDown(e) {
+          e.preventDefault();
+          flap();
+        }
+        function onKeyDown(e) {
+          if (e.key === ' ' || e.key === 'ArrowUp') {
+            e.preventDefault();
+            if (!running && !gameOverFlag) {
+              const old = wrap.querySelector('.game-overlay');
+              if (old) old.remove();
+              running = true;
+              lastTime = performance.now();
+            }
+            flap();
+          }
+        }
+
+        canvas.addEventListener('pointerdown', onPointerDown);
+        window.addEventListener('keydown', onKeyDown);
+        window.addEventListener('themechange', draw);
+
+        lastTime = performance.now();
+        reset(false);
+        rafId = requestAnimationFrame(loop);
+
+        return {
+          restart: () => reset(true),
+          cleanup: () => {
+            cancelAnimationFrame(rafId);
+            canvas.removeEventListener('pointerdown', onPointerDown);
+            window.removeEventListener('keydown', onKeyDown);
+            window.removeEventListener('themechange', draw);
+          }
+        };
+      }
+
+      // ================================================================
+      // GAME 9: COLOR MATCH / STROOP (تحدي الألوان)
+      // ================================================================
+      function launchColorMatch(mount, ctx) {
+        const PAL = [
+          { name: 'أحمر', hex: '#ef4444' },
+          { name: 'أزرق', hex: '#0284c7' },
+          { name: 'أخضر', hex: '#10b981' },
+          { name: 'أصفر', hex: '#eab308' },
+          { name: 'برتقالي', hex: '#f97316' },
+        ];
+
+        let score, streak, lives, timeLeft, current, running, timerId;
+
+        mount.innerHTML = `
+          <div class="w-full max-w-md space-y-4">
+            <div class="w-full h-2.5 rounded-full bg-[var(--background)] border border-[var(--border)] overflow-hidden">
+              <div id="cm-bar" class="h-full bg-amber-400 transition-all duration-100" style="width:100%"></div>
+            </div>
+            <div class="rounded-2xl p-8 sm:p-10 bg-white border border-slate-200 shadow-inner text-center space-y-2">
+              <div class="text-xs font-bold text-slate-500">هل يطابق معنى الكلمة لون الحبر؟</div>
+              <div id="cm-word" class="text-5xl sm:text-6xl font-black py-3 select-none">أحمر</div>
+              <div id="cm-feedback" class="text-xs font-extrabold min-h-[18px]"></div>
+            </div>
+            <div id="cm-controls" class="grid grid-cols-2 gap-3">
+              <button id="cm-match-btn" type="button" class="h-14 rounded-2xl bg-emerald-500 hover:bg-emerald-600 text-white font-black text-lg shadow-sm active:scale-95 transition-transform">متطابق ✓</button>
+              <button id="cm-diff-btn" type="button" class="h-14 rounded-2xl bg-rose-500 hover:bg-rose-600 text-white font-black text-lg shadow-sm active:scale-95 transition-transform">مختلف ✗</button>
+            </div>
+            <div id="cm-start-wrap" class="text-center">
+              <button id="cm-start-btn" type="button" class="h-11 px-8 rounded-xl bg-[var(--primary)] text-[var(--primary-foreground)] font-extrabold text-sm">ابدأ التحدي (30 ثانية)</button>
+            </div>
+          </div>
+        `;
+
+        const wordEl = mount.querySelector('#cm-word');
+        const barEl = mount.querySelector('#cm-bar');
+        const fbEl = mount.querySelector('#cm-feedback');
+        const controls = mount.querySelector('#cm-controls');
+        const startWrap = mount.querySelector('#cm-start-wrap');
+        const startBtn = mount.querySelector('#cm-start-btn');
+
+        function nextPrompt() {
+          const w = PAL[Math.floor(Math.random() * PAL.length)];
+          const isMatch = Math.random() < 0.5;
+          let ink = w;
+          if (!isMatch) {
+            const others = PAL.filter(c => c.name !== w.name);
+            ink = others[Math.floor(Math.random() * others.length)];
+          }
+          current = { word: w.name, hex: ink.hex, isMatch };
+          wordEl.textContent = current.word;
+          wordEl.style.color = current.hex;
+        }
+
+        function start() {
+          clearInterval(timerId);
+          score = 0;
+          streak = 0;
+          lives = 3;
+          timeLeft = 300; // tenths of second (30s)
+          running = true;
+          fbEl.textContent = '';
+          startWrap.classList.add('hidden');
+          controls.classList.remove('opacity-50', 'pointer-events-none');
+          nextPrompt();
+          ctx.setHud({ score: 0, best: ctx.getBest(), extra: `30ث | ${'❤'.repeat(lives)}` });
+          barEl.style.width = '100%';
+          timerId = setInterval(() => {
+            timeLeft--;
+            barEl.style.width = `${Math.max(0, (timeLeft / 300) * 100)}%`;
+            if (timeLeft % 10 === 0) {
+              ctx.setHud({ score, best: Math.max(score, ctx.getBest()), extra: `${Math.ceil(timeLeft / 10)}ث | ${'❤'.repeat(lives)}` });
+            }
+            if (timeLeft <= 0) finish();
+          }, 100);
+        }
+
+        function answer(userSaysMatch) {
+          if (!running) return;
+          if (userSaysMatch === current.isMatch) {
+            streak++;
+            const gain = 10 + Math.min(20, (streak - 1) * 2);
+            score += gain;
+            SFX.point();
+            fbEl.textContent = `صح! +${gain} (سلسلة ${streak})`;
+            fbEl.className = 'text-xs font-extrabold min-h-[18px] text-emerald-600';
+            ctx.recordScore(score);
+          } else {
+            streak = 0;
+            lives--;
+            SFX.wrong();
+            fbEl.textContent = 'خطأ! ركّز في لون الحبر';
+            fbEl.className = 'text-xs font-extrabold min-h-[18px] text-rose-600';
+            if (lives <= 0) return finish();
+          }
+          ctx.setHud({ score, best: ctx.getBest(), extra: `${Math.ceil(timeLeft / 10)}ث | ${'❤'.repeat(Math.max(0, lives))}` });
+          nextPrompt();
+        }
+
+        function finish() {
+          running = false;
+          clearInterval(timerId);
+          SFX.over();
+          const isNew = ctx.recordScore(score);
+          ctx.logSession(score);
+          ctx.setHud({ score, best: isNew ? score : ctx.getBest(), extra: 'انتهى!' });
+          controls.classList.add('opacity-50', 'pointer-events-none');
+          startWrap.classList.remove('hidden');
+          startBtn.textContent = 'العب مجدداً';
+          fbEl.textContent = isNew && score > 0 ? `رقم قياسي جديد: ${score} نقطة!` : `انتهى التحدي — مجموعك ${score} نقطة`;
+          fbEl.className = 'text-xs font-extrabold min-h-[18px] text-slate-800';
+        }
+
+        function onKey(e) {
+          if (!running) return;
+          if (e.key === 'ArrowRight') { e.preventDefault(); answer(true); }
+          else if (e.key === 'ArrowLeft') { e.preventDefault(); answer(false); }
+        }
+
+        mount.querySelector('#cm-match-btn').addEventListener('click', () => answer(true));
+        mount.querySelector('#cm-diff-btn').addEventListener('click', () => answer(false));
+        startBtn.addEventListener('click', () => { SFX.click(); start(); });
+        window.addEventListener('keydown', onKey);
+
+        controls.classList.add('opacity-50', 'pointer-events-none');
+        nextPrompt();
+        ctx.setHud({ score: 0, best: ctx.getBest(), extra: '30ث | ❤❤❤' });
+
+        return {
+          restart: start,
+          cleanup: () => {
+            clearInterval(timerId);
+            window.removeEventListener('keydown', onKey);
+          }
+        };
+      }
+
+      // ================================================================
+      // GAME 10: MATH RUSH (سباق الحساب)
+      // ================================================================
+      function launchMathRush(mount, ctx) {
+        let diff = 'med';
+        let score = 0;
+        let streak = 0;
+        let solved = 0;
+        let total = 0;
+        let timeLeft = 60;
+        let running = false;
+        let currentAns = 0;
+        let timerId = null;
+
+        mount.innerHTML = `
+          <div class="w-full max-w-md space-y-4">
+            <div class="flex items-center justify-between gap-2">
+              <div class="inline-flex rounded-xl p-1 bg-[var(--background)] border border-[var(--border)]">
+                <button type="button" data-mdiff="easy" class="h-8 px-3 rounded-lg text-xs font-bold">سهل</button>
+                <button type="button" data-mdiff="med" class="h-8 px-3 rounded-lg text-xs font-bold">متوسط</button>
+                <button type="button" data-mdiff="hard" class="h-8 px-3 rounded-lg text-xs font-bold">عبقري</button>
+              </div>
+              <div class="text-xs font-bold text-[var(--muted-foreground)] tabular-nums" id="mr-acc">الدقة: 100%</div>
+            </div>
+
+            <div class="rounded-2xl p-6 sm:p-8 bg-[var(--background)] border border-[var(--border)] text-center space-y-2">
+              <div class="text-xs font-bold text-[var(--muted-foreground)]">احسب الناتج بسرعة</div>
+              <div id="mr-eq" class="text-4xl sm:text-5xl font-black tracking-tight tabular-nums" dir="ltr">? + ? = ?</div>
+              <div id="mr-fb" class="text-xs font-extrabold min-h-[18px]"></div>
+            </div>
+
+            <div id="mr-options" class="grid grid-cols-2 gap-3" dir="ltr"></div>
+
+            <div id="mr-start-wrap" class="text-center">
+              <button id="mr-start-btn" type="button" class="h-11 px-8 rounded-xl bg-[var(--primary)] text-[var(--primary-foreground)] font-extrabold text-sm">ابدأ السباق (60 ثانية)</button>
+            </div>
+          </div>
+        `;
+
+        const diffBtns = Array.from(mount.querySelectorAll('[data-mdiff]'));
+        const eqEl = mount.querySelector('#mr-eq');
+        const fbEl = mount.querySelector('#mr-fb');
+        const accEl = mount.querySelector('#mr-acc');
+        const optsEl = mount.querySelector('#mr-options');
+        const startWrap = mount.querySelector('#mr-start-wrap');
+        const startBtn = mount.querySelector('#mr-start-btn');
+
+        function syncDiffUI() {
+          diffBtns.forEach(b => {
+            const active = b.dataset.mdiff === diff;
+            b.className = `h-8 px-3 rounded-lg text-xs font-bold transition-colors ${active ? 'bg-[var(--primary)] text-[var(--primary-foreground)]' : 'text-[var(--muted-foreground)]'}`;
+          });
+        }
+
+        function rand(min, max) {
+          return min + Math.floor(Math.random() * (max - min + 1));
+        }
+
+        function makeProblem() {
+          const ops = diff === 'easy' ? ['+', '-'] : ['+', '-', '×'];
+          const op = ops[Math.floor(Math.random() * ops.length)];
+          let a, b, ans;
+          if (op === '+') {
+            a = diff === 'easy' ? rand(1, 15) : diff === 'med' ? rand(8, 45) : rand(25, 99);
+            b = diff === 'easy' ? rand(1, 15) : diff === 'med' ? rand(8, 45) : rand(25, 99);
+            ans = a + b;
+          } else if (op === '-') {
+            a = diff === 'easy' ? rand(5, 20) : diff === 'med' ? rand(15, 65) : rand(40, 120);
+            b = rand(1, Math.min(a, diff === 'easy' ? 12 : 45));
+            ans = a - b;
+          } else {
+            a = diff === 'med' ? rand(2, 10) : rand(4, 15);
+            b = diff === 'med' ? rand(2, 9) : rand(3, 12);
+            ans = a * b;
+          }
+          currentAns = ans;
+          eqEl.textContent = `${a} ${op} ${b} = ?`;
+
+          const choices = new Set([ans]);
+          while (choices.size < 4) {
+            const delta = rand(-10, 10) || 1;
+            const candidate = Math.max(0, ans + delta);
+            choices.add(candidate);
+          }
+          const arr = [...choices].sort(() => Math.random() - 0.5);
+          optsEl.innerHTML = arr.map((v, i) => `
+            <button type="button" data-ans="${v}" class="h-14 rounded-2xl bg-[var(--card)] border-2 border-[var(--border)] hover:border-[var(--primary)] font-black text-2xl tabular-nums active:scale-95 transition-transform relative">
+              <span class="absolute top-1.5 left-2.5 text-xs text-[var(--muted-foreground)] font-medium">${i + 1}</span>
+              ${v}
+            </button>
+          `).join('');
+          optsEl.querySelectorAll('[data-ans]').forEach(btn => {
+            btn.addEventListener('click', () => pick(Number(btn.dataset.ans)));
+          });
+        }
+
+        function pick(val) {
+          if (!running) return;
+          total++;
+          if (val === currentAns) {
+            solved++;
+            streak++;
+            const gain = (diff === 'hard' ? 20 : diff === 'med' ? 15 : 10) + Math.min(20, (streak - 1) * 3);
+            score += gain;
+            SFX.point();
+            fbEl.textContent = `إجابة صحيحة! +${gain} (سلسلة ${streak})`;
+            fbEl.className = 'text-xs font-extrabold min-h-[18px] text-emerald-500';
+            ctx.recordScore(score);
+          } else {
+            streak = 0;
+            SFX.wrong();
+            fbEl.textContent = `الصحيح هو ${currentAns}`;
+            fbEl.className = 'text-xs font-extrabold min-h-[18px] text-rose-500';
+          }
+          const acc = total ? Math.round((solved / total) * 100) : 100;
+          accEl.textContent = `الدقة: ${acc}%`;
+          ctx.setHud({ score, best: ctx.getBest(), extra: `${timeLeft}ث` });
+          makeProblem();
+        }
+
+        function start() {
+          clearInterval(timerId);
+          score = 0;
+          streak = 0;
+          solved = 0;
+          total = 0;
+          timeLeft = 60;
+          running = true;
+          fbEl.textContent = '';
+          accEl.textContent = 'الدقة: 100%';
+          startWrap.classList.add('hidden');
+          optsEl.classList.remove('opacity-50', 'pointer-events-none');
+          makeProblem();
+          ctx.setHud({ score: 0, best: ctx.getBest(), extra: '60ث' });
+          timerId = setInterval(() => {
+            timeLeft--;
+            ctx.setHud({ score, best: ctx.getBest(), extra: `${timeLeft}ث` });
+            if (timeLeft <= 0) finish();
+          }, 1000);
+        }
+
+        function finish() {
+          running = false;
+          clearInterval(timerId);
+          SFX.win();
+          const isNew = ctx.recordScore(score);
+          ctx.logSession(score);
+          optsEl.classList.add('opacity-50', 'pointer-events-none');
+          startWrap.classList.remove('hidden');
+          startBtn.textContent = 'سباق جديد';
+          const acc = total ? Math.round((solved / total) * 100) : 0;
+          fbEl.textContent = `${isNew && score > 0 ? 'رقم قياسي جديد! ' : ''}حللت ${solved} من ${total} (دقة ${acc}%)`;
+          fbEl.className = 'text-xs font-extrabold min-h-[18px] text-amber-500';
+        }
+
+        function onKey(e) {
+          if (!running) return;
+          if (['1','2','3','4'].includes(e.key)) {
+            const btn = optsEl.querySelectorAll('[data-ans]')[Number(e.key) - 1];
+            if (btn) pick(Number(btn.dataset.ans));
+          }
+        }
+
+        diffBtns.forEach(b => b.addEventListener('click', () => {
+          SFX.click();
+          diff = b.dataset.mdiff;
+          syncDiffUI();
+          if (running) makeProblem();
+        }));
+
+        startBtn.addEventListener('click', () => { SFX.click(); start(); });
+        window.addEventListener('keydown', onKey);
+
+        syncDiffUI();
+        makeProblem();
+        optsEl.classList.add('opacity-50', 'pointer-events-none');
+        ctx.setHud({ score: 0, best: ctx.getBest(), extra: '60ث' });
+
+        return {
+          restart: start,
+          cleanup: () => {
+            clearInterval(timerId);
+            window.removeEventListener('keydown', onKey);
+          }
+        };
+      }
+
+      // ================================================================
+      // Leaderboard Modal & Player Name Management
+      // ================================================================
+      const lbModal = document.getElementById('leaderboard-modal');
+      const lbContent = document.getElementById('lb-content');
+      const lbVisitsText = document.getElementById('lb-visits-text');
+      const playerNameInput = document.getElementById('player-name-input');
+      const playerSavedMsg = document.getElementById('player-name-saved-msg');
+      let lbTab = 'top';
+
+      function formatRelTime(ts) {
+        const sec = Math.floor((Date.now() - ts) / 1000);
+        if (sec < 60) return 'الآن';
+        if (sec < 3600) return `منذ ${Math.floor(sec / 60)} د`;
+        if (sec < 86400) return `منذ ${Math.floor(sec / 3600)} س`;
+        return `منذ ${Math.floor(sec / 86400)} يوم`;
+      }
+
+      function renderLeaderboard() {
+        lbVisitsText.textContent = `زيارات هذا الجهاز: ${state.visits}`;
+        mountTabButtons();
+        if (lbTab === 'top') {
+          const rows = GAMES.map(g => {
+            const best = getBest(g.id);
+            const rec = state.bestByPlayer[g.id];
+            return { title: g.title, score: best, name: (rec && rec.name) || (best > 0 ? getPlayerName() : '—') };
+          }).filter(r => r.score > 0).sort((a, b) => b.score - a.score);
+
+          if (!rows.length) {
+            lbContent.innerHTML = '<div class="text-center py-6 text-xs text-[var(--muted-foreground)]">لا توجد نتائج مسجلة بعد — ابدأ اللعب وسجّل أول رقم قياسي!</div>';
+            return;
+          }
+          lbContent.innerHTML = rows.map((r, i) => `
+            <div class="flex items-center justify-between gap-3 px-3.5 py-2.5 rounded-xl bg-[var(--background)] border border-[var(--border)]">
+              <div class="flex items-center gap-2.5 min-w-0">
+                <span class="w-6 h-6 rounded-full text-xs font-black flex items-center justify-center shrink-0 ${i === 0 ? 'bg-amber-400 text-slate-950' : i === 1 ? 'bg-slate-300 text-slate-900' : i === 2 ? 'bg-orange-400 text-white' : 'bg-[var(--card)] text-[var(--muted-foreground)]'}">${i + 1}</span>
+                <div class="min-w-0">
+                  <div class="font-bold text-xs sm:text-sm truncate">${escapeHtml(r.title)}</div>
+                  <div class="text-xs text-[var(--muted-foreground)] truncate">${escapeHtml(r.name)}</div>
+                </div>
+              </div>
+              <div class="font-black text-sm tabular-nums text-amber-500 shrink-0">${r.score.toLocaleString('en-US')}</div>
+            </div>
+          `).join('');
+        } else {
+          if (!state.history.length) {
+            lbContent.innerHTML = '<div class="text-center py-6 text-xs text-[var(--muted-foreground)]">سجل اللعب فارغ حالياً — العب أي لعبة لتظهر هنا!</div>';
+            return;
+          }
+          lbContent.innerHTML = state.history.slice(0, 15).map(item => `
+            <div class="flex items-center justify-between gap-3 px-3.5 py-2.5 rounded-xl bg-[var(--background)] border border-[var(--border)]">
+              <div class="min-w-0">
+                <div class="font-bold text-xs sm:text-sm truncate">${escapeHtml(item.name)} <span class="font-normal text-[var(--muted-foreground)]">— ${escapeHtml(item.gameTitle)}</span></div>
+                <div class="text-xs text-[var(--muted-foreground)]">${formatRelTime(item.ts)}</div>
+              </div>
+              <div class="font-black text-sm tabular-nums shrink-0">${Number(item.score).toLocaleString('en-US')}</div>
+            </div>
+          `).join('');
+        }
+      }
+
+      function mountTabButtons() {
+        document.querySelectorAll('[data-lb-tab]').forEach(btn => {
+          const active = btn.dataset.lbTab === lbTab;
+          btn.className = `h-8 px-3 rounded-lg text-xs font-bold transition-colors ${active ? 'bg-[var(--primary)] text-[var(--primary-foreground)]' : 'text-[var(--muted-foreground)] hover:text-[var(--foreground)]'}`;
+        });
+      }
+
+      function openLeaderboard() {
+        SFX.click();
+        playerNameInput.value = state.playerName || '';
+        playerSavedMsg.classList.add('hidden');
+        renderLeaderboard();
+        lbModal.classList.remove('hidden');
+      }
+
+      function closeLeaderboard() {
+        lbModal.classList.add('hidden');
+      }
+
+      document.getElementById('leaderboard-open-btn').addEventListener('click', openLeaderboard);
+      document.getElementById('leaderboard-close-btn').addEventListener('click', closeLeaderboard);
+      lbModal.addEventListener('click', e => { if (e.target === lbModal) closeLeaderboard(); });
+      document.querySelectorAll('[data-lb-tab]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          SFX.click();
+          lbTab = btn.dataset.lbTab;
+          renderLeaderboard();
+        });
+      });
+      document.getElementById('player-name-save-btn').addEventListener('click', () => {
+        state.playerName = playerNameInput.value.trim().slice(0, 20);
+        saveState();
+        SFX.point();
+        playerSavedMsg.classList.remove('hidden');
+        setTimeout(() => playerSavedMsg.classList.add('hidden'), 2000);
+        renderLeaderboard();
+      });
+
+      // ================================================================
       // Wire Global Events
       // ================================================================
       document.getElementById('brand-home-btn').addEventListener('click', () => {
@@ -2889,6 +4130,21 @@
       searchInput.addEventListener('input', e => handleSearch(e.target.value));
       searchInputMobile.addEventListener('input', e => handleSearch(e.target.value));
 
+      // Quick search shortcut: "/" or Ctrl+K / Cmd+K
+      window.addEventListener('keydown', e => {
+        if (e.key === 'Escape' && !lbModal.classList.contains('hidden')) {
+          closeLeaderboard();
+          return;
+        }
+        const inInput = e.target && (e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA');
+        if (!activeGameId && ((e.key === '/' && !inInput) || ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k'))) {
+          e.preventDefault();
+          const target = window.innerWidth >= 768 ? searchInput : searchInputMobile;
+          target.focus();
+          target.select();
+        }
+      });
+
       document.getElementById('reset-filters-btn').addEventListener('click', () => {
         SFX.click();
         activeCategory = 'all';
@@ -2905,7 +4161,9 @@
           resetScoresBtn.textContent = 'تم مسح النقاط ✓';
           resetScoresBtn.classList.remove('text-rose-500', 'font-bold');
           state.best = {};
+          state.bestByPlayer = {};
           state.played = {};
+          state.history = [];
           saveState();
           updateHeaderStats();
           renderGamesGrid();
