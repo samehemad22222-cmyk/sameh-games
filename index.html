@@ -1,0 +1,2936 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ألعاب سامح — بوابتك للألعاب السريعة والممتعة</title>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='%230d9488'/%3E%3Cstop offset='1' stop-color='%230284c7'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='32' height='32' rx='8' fill='url(%23g)'/%3E%3Crect x='5' y='9' width='22' height='14' rx='7' fill='none' stroke='%23fff' stroke-width='2.2'/%3E%3Cpath d='M11 13.5v5M8.5 16h5' stroke='%23fde68a' stroke-width='2.2' stroke-linecap='round'/%3E%3Ccircle cx='20.5' cy='14.5' r='1.5' fill='%23fda4af'/%3E%3Ccircle cx='23.5' cy='17.5' r='1.5' fill='%236ee7b7'/%3E%3C/svg%3E" />
+  <meta name="description" content="ألعاب سامح: موقع ألعاب ويب عربية سريعة وممتعة يضم ثعبان النجوم، كاسر الطوب، إكس أو الذكية، ذاكرة الصور، 2048، وصيد النيازك." />
+  <script src="https://www.gstatic.com/antigravity/web/dev/tailwindcss.min.js"></script>
+  <style>
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html {
+      scroll-behavior: smooth;
+    }
+
+    body {
+      font-family: 'Segoe UI', 'Cairo', 'Tajawal', 'Noto Sans Arabic', system-ui, -apple-system, sans-serif;
+      background-color: var(--background);
+      color: var(--foreground);
+      margin: 0;
+      padding: 0;
+      min-height: 100vh;
+    }
+
+    /* Subtle tactile surface grain */
+    .surface-card {
+      background-color: var(--card);
+      border: 1px solid var(--card-border, var(--border));
+      transition: transform 220ms cubic-bezier(0.22, 1, 0.36, 1),
+                  box-shadow 220ms cubic-bezier(0.22, 1, 0.36, 1),
+                  border-color 220ms ease;
+    }
+
+    .game-card:hover {
+      transform: translateY(-4px);
+      box-shadow: 0 14px 30px -12px rgba(0, 0, 0, 0.22);
+      border-color: var(--primary);
+    }
+
+    .game-card:active {
+      transform: translateY(-1px);
+    }
+
+    .game-card:hover .card-art svg {
+      transform: scale(1.045);
+    }
+
+    .card-art svg {
+      transition: transform 360ms cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .pill-btn {
+      transition: background-color 160ms ease, color 160ms ease, border-color 160ms ease, transform 120ms ease;
+    }
+
+    .pill-btn:active {
+      transform: scale(0.96);
+    }
+
+    .stage-enter {
+      animation: stageFadeIn 220ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+
+    @keyframes stageFadeIn {
+      from {
+        opacity: 0;
+        transform: translateY(10px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    /* Memory Game 3D Card Flip */
+    .mem-card {
+      perspective: 700px;
+      cursor: pointer;
+    }
+
+    .mem-card-inner {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      transition: transform 360ms cubic-bezier(0.3, 0.85, 0.35, 1.15);
+      transform-style: preserve-3d;
+    }
+
+    .mem-card.flipped .mem-card-inner,
+    .mem-card.matched .mem-card-inner {
+      transform: rotateY(180deg);
+    }
+
+    .mem-face {
+      position: absolute;
+      inset: 0;
+      backface-visibility: hidden;
+      -webkit-backface-visibility: hidden;
+      border-radius: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .mem-front {
+      background: linear-gradient(145deg, #1d4ed8, #0f766e);
+      color: #f8fafc;
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.22);
+    }
+
+    .mem-back {
+      transform: rotateY(180deg);
+      background-color: var(--card);
+      border: 1px solid var(--border);
+    }
+
+    .mem-card.matched .mem-back {
+      border-color: #10b981;
+      box-shadow: 0 0 0 2px rgba(16, 185, 129, 0.25);
+    }
+
+    /* Tic-Tac-Toe pop */
+    .xo-mark {
+      animation: markPop 190ms cubic-bezier(0.22, 1.4, 0.36, 1) forwards;
+    }
+
+    @keyframes markPop {
+      from { transform: scale(0.35); opacity: 0; }
+      to { transform: scale(1); opacity: 1; }
+    }
+
+    /* 2048 tile animation */
+    .tile-pop {
+      animation: tileAppear 160ms cubic-bezier(0.22, 1.35, 0.36, 1) forwards;
+    }
+
+    @keyframes tileAppear {
+      from { transform: scale(0.6); opacity: 0.4; }
+      to { transform: scale(1); opacity: 1; }
+    }
+
+    .game-canvas {
+      touch-action: none;
+      user-select: none;
+      -webkit-user-select: none;
+      display: block;
+    }
+
+    /* Hide scrollbar on filter strip */
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+  </style>
+<style>:root {
+  --background: #f8fafc;
+  --content: #ffffff;
+  --card: #ffffff;
+  --card-border: #e2e8f0;
+  --border: #e2e8f0;
+  --foreground: #0f172a;
+  --muted-foreground: #64748b;
+  --primary: #0284c7;
+  --primary-foreground: #ffffff;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --background: #0b1120;
+    --content: #0f172a;
+    --card: #131c31;
+    --card-border: #24324a;
+    --border: #24324a;
+    --foreground: #f1f5f9;
+    --muted-foreground: #94a3b8;
+    --primary: #0ea5e9;
+    --primary-foreground: #ffffff;
+  }
+}</style>
+</head>
+<body class="bg-[var(--background)] text-[var(--foreground)] antialiased selection:bg-amber-400/30">
+
+  <!-- Sticky Top Header -->
+  <header class="sticky top-0 z-30 border-b border-[var(--border)] shadow-sm" style="background-color: var(--background);">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-3">
+      <!-- Brand -->
+      <button id="brand-home-btn" type="button" class="flex items-center gap-2.5 text-right group focus:outline-none shrink-0" aria-label="العودة إلى الصفحة الرئيسية">
+        <div class="w-10 h-10 rounded-xl flex items-center justify-center shadow-sm transition-transform group-hover:scale-105" style="background: linear-gradient(135deg, #0d9488 0%, #0284c7 100%);">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+            <rect x="3" y="6.5" width="18" height="11" rx="5.5" stroke="#ffffff" stroke-width="2" />
+            <path d="M8 10.2v3.6M6.2 12h3.6" stroke="#fde68a" stroke-width="2" stroke-linecap="round" />
+            <circle cx="15.3" cy="11.1" r="1.2" fill="#fda4af" />
+            <circle cx="17.6" cy="13" r="1.2" fill="#6ee7b7" />
+          </svg>
+        </div>
+        <div class="leading-tight">
+          <div class="text-base sm:text-lg font-extrabold tracking-tight text-[var(--foreground)]">ألعاب سامح</div>
+          <div class="text-xs text-[var(--muted-foreground)] hidden sm:block">العب فوراً بدون تحميل</div>
+        </div>
+      </button>
+
+      <!-- Search (Portal only) -->
+      <div id="header-search-wrap" class="relative flex-1 max-w-xs hidden md:block">
+        <svg class="w-4 h-4 text-[var(--muted-foreground)] absolute right-3 top-1/2 -translate-y-1/2 pointer-events-none" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <circle cx="11" cy="11" r="7" />
+          <path d="M20 20l-3.5-3.5" stroke-linecap="round" />
+        </svg>
+        <input id="search-input" type="search" placeholder="ابحث عن لعبة..." class="w-full h-10 pr-9 pl-3 rounded-xl bg-[var(--card)] border border-[var(--border)] text-sm text-[var(--foreground)] placeholder:text-[var(--muted-foreground)] focus:outline-none focus:border-[var(--primary)] transition-colors" />
+      </div>
+
+      <!-- Actions -->
+      <div class="flex items-center gap-2 shrink-0">
+        <div id="total-score-badge" class="hidden sm:flex items-center gap-1.5 h-10 px-3 rounded-xl bg-[var(--card)] border border-[var(--border)] text-xs font-bold tabular-nums" title="مجموع أعلى نقاطك في كل الألعاب">
+          <svg class="w-4 h-4 text-amber-500" viewBox="0 0 24 24" fill="currentColor">
+            <path d="M12 2l2.9 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l7.1-1.01L12 2z" />
+          </svg>
+          <span id="total-score-val">0</span>
+          <span class="text-[var(--muted-foreground)] font-medium">نقطة</span>
+        </div>
+
+        <button id="sound-toggle-btn" type="button" class="h-10 w-10 rounded-xl bg-[var(--card)] border border-[var(--border)] flex items-center justify-center text-[var(--foreground)] hover:border-[var(--primary)] transition-colors" aria-label="كتم أو تشغيل الصوت" title="تشغيل / كتم الصوت">
+          <svg id="sound-icon-on" class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
+            <path d="M15.54 8.46a5 5 0 0 1 0 7.07"></path>
+            <path d="M19.07 4.93a10 10 0 0 1 0 14.14"></path>
+          </svg>
+          <svg id="sound-icon-off" class="w-5 h-5 hidden text-[var(--muted-foreground)]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
+            <line x1="23" y1="9" x2="17" y2="15"></line>
+            <line x1="17" y1="9" x2="23" y2="15"></line>
+          </svg>
+        </button>
+
+        <button id="random-game-btn" type="button" class="h-10 px-3.5 rounded-xl font-bold text-xs sm:text-sm flex items-center gap-1.5 text-white shadow-sm transition-transform active:scale-95" style="background: linear-gradient(135deg, #ea580c, #d97706);">
+          <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <polyline points="16 3 21 3 21 8"></polyline>
+            <line x1="4" y1="20" x2="21" y2="3"></line>
+            <polyline points="21 16 21 21 16 21"></polyline>
+            <line x1="15" y1="15" x2="21" y2="21"></line>
+            <line x1="4" y1="4" x2="9" y2="9"></line>
+          </svg>
+          <span>لعبة عشوائية</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main class="max-w-6xl mx-auto px-4 sm:px-6 py-6 sm:py-8">
+
+    <!-- ================= PORTAL VIEW ================= -->
+    <section id="portal-view" class="space-y-8">
+
+      <!-- Featured Hero -->
+      <div class="relative overflow-hidden rounded-3xl border border-[var(--border)] shadow-sm" style="background: linear-gradient(125deg, #0f172a 0%, #115e59 58%, #0369a1 100%);">
+        <div class="relative z-10 grid grid-cols-1 md:grid-cols-12 gap-6 items-center p-6 sm:p-10">
+          <div class="md:col-span-7 space-y-4 text-white">
+            <div class="text-xs font-bold tracking-wide text-amber-300">مختارة لك اليوم</div>
+            <h1 class="text-3xl sm:text-4xl lg:text-5xl font-black leading-tight">
+              أهلاً بك في ألعاب سامح
+            </h1>
+            <p class="text-sm sm:text-base text-slate-200 max-w-xl leading-relaxed">
+              تشكيلة ممتعة من الألعاب الكلاسيكية والسريعة المصممة للكمبيوتر والموبايل. اختر لعبتك، اجمع أعلى النقاط، وتحدَّ نفسك أو أصدقاءك في ثوانٍ.
+            </p>
+            <div class="flex flex-wrap items-center gap-3 pt-1">
+              <button id="hero-play-btn" type="button" class="h-11 px-6 rounded-xl bg-amber-400 hover:bg-amber-300 text-slate-950 font-extrabold text-sm flex items-center gap-2 shadow-lg transition-transform active:scale-95">
+                <svg class="w-4 h-4 fill-current" viewBox="0 0 24 24">
+                  <polygon points="5 3 19 12 5 21 5 3"></polygon>
+                </svg>
+                <span>ابدأ بلعبة كاسر الطوب</span>
+              </button>
+              <button id="hero-browse-btn" type="button" class="h-11 px-5 rounded-xl bg-white/10 hover:bg-white/20 text-white border border-white/20 font-bold text-sm transition-colors">
+                تصفح الـ 6 ألعاب
+              </button>
+            </div>
+            <div class="flex flex-wrap items-center gap-x-6 gap-y-2 pt-3 text-xs text-slate-200/90 font-medium">
+              <span class="flex items-center gap-1.5">
+                <svg class="w-4 h-4 text-emerald-300" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg>
+                حفظ تلقائي لأعلى نتيجة
+              </span>
+              <span class="flex items-center gap-1.5">
+                <svg class="w-4 h-4 text-emerald-300" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg>
+                متوافقة مع اللمس والكيبورد
+              </span>
+              <span class="flex items-center gap-1.5">
+                <svg class="w-4 h-4 text-emerald-300" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg>
+                مؤثرات صوتية مدمجة
+              </span>
+            </div>
+          </div>
+
+          <!-- Decorative Arcade Vector Illustration -->
+          <div class="md:col-span-5 flex justify-center md:justify-end">
+            <svg viewBox="0 0 320 230" class="w-full max-w-xs sm:max-w-sm drop-shadow-2xl" aria-hidden="true">
+              <defs>
+                <linearGradient id="heroCardGrad" x1="0" y1="0" x2="1" y2="1">
+                  <stop offset="0%" stop-color="#1e293b" stop-opacity="0.92" />
+                  <stop offset="100%" stop-color="#0f172a" stop-opacity="0.96" />
+                </linearGradient>
+                <linearGradient id="paddleGrad" x1="0" y1="0" x2="1" y2="0">
+                  <stop offset="0%" stop-color="#38bdf8" />
+                  <stop offset="100%" stop-color="#34d399" />
+                </linearGradient>
+                <radialGradient id="ballGlow" cx="35%" cy="35%" r="65%">
+                  <stop offset="0%" stop-color="#fef08a" />
+                  <stop offset="100%" stop-color="#f59e0b" />
+                </radialGradient>
+              </defs>
+              <!-- Main mini screen -->
+              <rect x="20" y="16" width="280" height="198" rx="22" fill="url(#heroCardGrad)" stroke="rgba(255,255,255,0.16)" stroke-width="2" />
+              <!-- Top bar dots -->
+              <circle cx="46" cy="38" r="5" fill="#fb7185" />
+              <circle cx="64" cy="38" r="5" fill="#fbbf24" />
+              <circle cx="82" cy="38" r="5" fill="#34d399" />
+              <rect x="210" y="31" width="68" height="14" rx="7" fill="rgba(255,255,255,0.12)" />
+              <!-- Bricks -->
+              <rect x="44" y="60" width="42" height="16" rx="5" fill="#fb7185" />
+              <rect x="92" y="60" width="42" height="16" rx="5" fill="#fb923c" />
+              <rect x="140" y="60" width="42" height="16" rx="5" fill="#facc15" />
+              <rect x="188" y="60" width="42" height="16" rx="5" fill="#34d399" />
+              <rect x="236" y="60" width="42" height="16" rx="5" fill="#38bdf8" />
+
+              <rect x="44" y="82" width="42" height="16" rx="5" fill="#f97316" opacity="0.9" />
+              <rect x="92" y="82" width="42" height="16" rx="5" fill="#eab308" opacity="0.9" />
+              <rect x="188" y="82" width="42" height="16" rx="5" fill="#2dd4bf" opacity="0.9" />
+              <rect x="236" y="82" width="42" height="16" rx="5" fill="#60a5fa" opacity="0.9" />
+
+              <rect x="92" y="104" width="42" height="16" rx="5" fill="#38bdf8" opacity="0.85" />
+              <rect x="140" y="104" width="42" height="16" rx="5" fill="#fb7185" opacity="0.85" />
+
+              <!-- Ball trail -->
+              <circle cx="132" cy="154" r="5" fill="#fde68a" opacity="0.22" />
+              <circle cx="145" cy="139" r="6.5" fill="#fde68a" opacity="0.4" />
+              <circle cx="160" cy="126" r="10" fill="url(#ballGlow)" />
+              <!-- Sparkles -->
+              <path d="M161 92l2.5 5 5 2.5-5 2.5-2.5 5-2.5-5-5-2.5 5-2.5z" fill="#fef08a" />
+              <!-- Paddle -->
+              <rect x="108" y="180" width="96" height="14" rx="7" fill="url(#paddleGrad)" />
+            </svg>
+          </div>
+        </div>
+      </div>
+
+      <!-- Mobile search -->
+      <div class="relative md:hidden">
+        <svg class="w-4 h-4 text-[var(--muted-foreground)] absolute right-3.5 top-1/2 -translate-y-1/2 pointer-events-none" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <circle cx="11" cy="11" r="7" />
+          <path d="M20 20l-3.5-3.5" stroke-linecap="round" />
+        </svg>
+        <input id="search-input-mobile" type="search" placeholder="ابحث عن لعبة..." class="w-full h-11 pr-10 pl-4 rounded-xl bg-[var(--card)] border border-[var(--border)] text-sm text-[var(--foreground)] placeholder:text-[var(--muted-foreground)] focus:outline-none focus:border-[var(--primary)]" />
+      </div>
+
+      <!-- Filter Strip + Count -->
+      <div id="games-section" class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+        <div class="flex items-center gap-2 overflow-x-auto no-scrollbar pb-1" id="category-filters" role="tablist" aria-label="تصنيفات الألعاب">
+          <!-- Populated by JS -->
+        </div>
+        <div id="visible-games-count" class="text-xs font-medium text-[var(--muted-foreground)] shrink-0 tabular-nums">
+          عرض <span class="font-bold text-[var(--foreground)]">6</span> ألعاب
+        </div>
+      </div>
+
+      <!-- Games Grid -->
+      <div id="games-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
+        <!-- Populated by JS -->
+      </div>
+
+      <!-- Empty Search State -->
+      <div id="empty-search" class="hidden text-center py-14 surface-card rounded-2xl">
+        <div class="text-lg font-bold mb-1">لا توجد لعبة بهذا الاسم</div>
+        <p class="text-sm text-[var(--muted-foreground)] mb-4">جرّب البحث بكلمة أخرى أو تصفح كل التصنيفات.</p>
+        <button id="reset-filters-btn" type="button" class="h-10 px-4 rounded-xl bg-[var(--primary)] text-[var(--primary-foreground)] font-bold text-sm">عرض كل الألعاب</button>
+      </div>
+
+      <!-- Mini Stats Footer Strip -->
+      <div class="pt-4 border-t border-[var(--border)] flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-[var(--muted-foreground)]">
+        <div class="flex items-center gap-2">
+          <span class="font-bold text-[var(--foreground)]">ألعاب سامح</span>
+          <span>•</span>
+          <span>صُنع بشغف لتجربة لعب سلسة وخفيفة</span>
+        </div>
+        <div class="flex items-center gap-4">
+          <span id="played-count-text" class="tabular-nums">جرّبت 0 من 6 ألعاب</span>
+          <button id="reset-scores-btn" type="button" class="text-[var(--muted-foreground)] hover:text-rose-500 underline underline-offset-4 transition-colors">إعادة ضبط النقاط</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================= GAME STAGE VIEW ================= -->
+    <section id="stage-view" class="hidden stage-enter space-y-4">
+      <!-- Top Bar -->
+      <div class="flex flex-wrap items-center justify-between gap-3 pb-3 border-b border-[var(--border)]">
+        <div class="flex items-center gap-3 min-w-0">
+          <button id="back-to-portal-btn" type="button" class="h-10 px-3.5 rounded-xl bg-[var(--card)] border border-[var(--border)] hover:border-[var(--primary)] text-sm font-bold flex items-center gap-1.5 shrink-0 transition-colors">
+            <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+              <polyline points="9 18 15 12 9 6"></polyline>
+            </svg>
+            <span>الألعاب</span>
+          </button>
+          <div class="min-w-0">
+            <h2 id="stage-title" class="text-lg sm:text-xl font-black truncate"></h2>
+            <p id="stage-subtitle" class="text-xs text-[var(--muted-foreground)] truncate"></p>
+          </div>
+        </div>
+
+        <div class="flex items-center gap-2 shrink-0">
+          <div class="h-10 px-3 rounded-xl bg-[var(--card)] border border-[var(--border)] flex items-center gap-2 text-xs">
+            <span class="text-[var(--muted-foreground)]">النقاط</span>
+            <span id="hud-score" class="font-black text-sm tabular-nums">0</span>
+          </div>
+          <div class="h-10 px-3 rounded-xl bg-[var(--card)] border border-[var(--border)] flex items-center gap-2 text-xs">
+            <svg class="w-3.5 h-3.5 text-amber-500" viewBox="0 0 24 24" fill="currentColor">
+              <path d="M12 2l2.9 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l7.1-1.01L12 2z" />
+            </svg>
+            <span class="text-[var(--muted-foreground)] hidden sm:inline">الأفضل</span>
+            <span id="hud-best" class="font-black text-sm tabular-nums">0</span>
+          </div>
+          <div id="hud-extra" class="hidden h-10 px-3 rounded-xl bg-[var(--card)] border border-[var(--border)] flex items-center gap-2 text-xs font-bold tabular-nums"></div>
+          <button id="stage-restart-btn" type="button" class="h-10 px-3 rounded-xl bg-[var(--primary)] text-[var(--primary-foreground)] font-bold text-xs sm:text-sm flex items-center gap-1.5 active:scale-95 transition-transform" title="إعادة اللعبة">
+            <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M3 12a9 9 0 1 0 3-6.7L3 8"></path>
+              <path d="M3 3v5h5"></path>
+            </svg>
+            <span class="hidden sm:inline">إعادة</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Stage Main Container -->
+      <div class="surface-card rounded-2xl p-3 sm:p-5 flex flex-col items-center justify-center relative">
+        <div id="game-mount" class="w-full flex flex-col items-center justify-center"></div>
+      </div>
+
+      <!-- How to play strip + quick switch -->
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 px-4 py-3 rounded-xl bg-[var(--card)] border border-[var(--border)] text-xs text-[var(--muted-foreground)]">
+        <div class="flex items-start sm:items-center gap-2">
+          <span class="font-bold text-[var(--foreground)] shrink-0">طريقة اللعب:</span>
+          <span id="stage-controls-hint"></span>
+        </div>
+        <div id="stage-quick-switch" class="flex items-center gap-1.5 overflow-x-auto no-scrollbar shrink-0"></div>
+      </div>
+    </section>
+
+  </main>
+
+  <script>
+    (function () {
+      'use strict';
+
+      // ================================================================
+      // Storage helpers (safe inside sandboxed iframes)
+      // ================================================================
+      const STORAGE_KEY = 'sameh_games_state_v1';
+      let state = { best: {}, played: {}, muted: false };
+
+      function loadState() {
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY);
+          if (raw) {
+            const parsed = JSON.parse(raw);
+            if (parsed && typeof parsed === 'object') {
+              state.best = parsed.best || {};
+              state.played = parsed.played || {};
+              state.muted = Boolean(parsed.muted);
+            }
+          }
+        } catch (e) {}
+      }
+
+      function saveState() {
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+        } catch (e) {}
+      }
+
+      function getBest(id) {
+        return Number(state.best[id] || 0);
+      }
+
+      function recordScore(id, score) {
+        state.played[id] = true;
+        let isNew = false;
+        if (score > getBest(id)) {
+          state.best[id] = Math.floor(score);
+          isNew = true;
+        }
+        saveState();
+        updateHeaderStats();
+        return isNew;
+      }
+
+      function markPlayed(id) {
+        if (!state.played[id]) {
+          state.played[id] = true;
+          saveState();
+          updateHeaderStats();
+        }
+      }
+
+      function getTotalScore() {
+        return Object.values(state.best).reduce((a, b) => a + Number(b || 0), 0);
+      }
+
+      // ================================================================
+      // Web Audio Sound Synthesizer
+      // ================================================================
+      let audioCtx = null;
+
+      function ensureAudio() {
+        if (state.muted) return null;
+        if (!audioCtx) {
+          const AC = window.AudioContext || window.webkitAudioContext;
+          if (AC) audioCtx = new AC();
+        }
+        if (audioCtx && audioCtx.state === 'suspended') {
+          audioCtx.resume().catch(() => {});
+        }
+        return audioCtx;
+      }
+
+      function playTone(freq, duration = 0.09, type = 'sine', vol = 0.08, slideTo = null) {
+        const ctx = ensureAudio();
+        if (!ctx) return;
+        const now = ctx.currentTime;
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = type;
+        osc.frequency.setValueAtTime(freq, now);
+        if (slideTo !== null) {
+          osc.frequency.exponentialRampToValueAtTime(Math.max(40, slideTo), now + duration);
+        }
+        gain.gain.setValueAtTime(0.001, now);
+        gain.gain.exponentialRampToValueAtTime(vol, now + 0.012);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + duration);
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        osc.start(now);
+        osc.stop(now + duration + 0.02);
+      }
+
+      const SFX = {
+        click: () => playTone(520, 0.05, 'triangle', 0.05, 680),
+        point: () => {
+          playTone(587, 0.08, 'sine', 0.07);
+          setTimeout(() => playTone(880, 0.12, 'sine', 0.07), 55);
+        },
+        bonus: () => {
+          playTone(660, 0.07, 'triangle', 0.08);
+          setTimeout(() => playTone(880, 0.07, 'triangle', 0.08), 55);
+          setTimeout(() => playTone(1174, 0.14, 'triangle', 0.08), 110);
+        },
+        bounce: () => playTone(320, 0.05, 'square', 0.04, 240),
+        breakBrick: (pitch = 0) => playTone(380 + pitch * 45, 0.07, 'triangle', 0.06, 220),
+        flip: () => playTone(440, 0.045, 'sine', 0.045, 590),
+        match: () => {
+          playTone(523, 0.09, 'sine', 0.07);
+          setTimeout(() => playTone(659, 0.09, 'sine', 0.07), 70);
+          setTimeout(() => playTone(784, 0.14, 'sine', 0.07), 140);
+        },
+        wrong: () => playTone(210, 0.13, 'sawtooth', 0.045, 160),
+        win: () => {
+          [523, 659, 784, 1046].forEach((f, i) => setTimeout(() => playTone(f, 0.16, 'triangle', 0.08), i * 85));
+        },
+        over: () => {
+          playTone(330, 0.14, 'sawtooth', 0.055, 220);
+          setTimeout(() => playTone(210, 0.24, 'sawtooth', 0.055, 110), 120);
+        },
+        shield: () => playTone(480, 0.16, 'sine', 0.07, 920),
+      };
+
+      // Theme helper for Canvas games
+      function getThemeColors() {
+        const s = getComputedStyle(document.documentElement);
+        const bg = s.getPropertyValue('--background').trim() || '#0f172a';
+        const card = s.getPropertyValue('--card').trim() || '#1e293b';
+        const fg = s.getPropertyValue('--foreground').trim() || '#f8fafc';
+        const muted = s.getPropertyValue('--muted-foreground').trim() || '#94a3b8';
+        const border = s.getPropertyValue('--border').trim() || '#334155';
+        const isLight = document.documentElement.classList.contains('light') || isColorLight(card);
+        return { bg, card, fg, muted, border, isLight };
+      }
+
+      function isColorLight(hexOrRgb) {
+        const c = hexOrRgb.trim();
+        let r = 20, g = 25, b = 35;
+        if (c.startsWith('#')) {
+          const clean = c.slice(1);
+          const full = clean.length === 3 ? clean.split('').map(x => x + x).join('') : clean;
+          if (full.length >= 6) {
+            r = parseInt(full.slice(0, 2), 16);
+            g = parseInt(full.slice(2, 4), 16);
+            b = parseInt(full.slice(4, 6), 16);
+          }
+        } else if (c.startsWith('rgb')) {
+          const nums = c.match(/[\d.]+/g);
+          if (nums && nums.length >= 3) {
+            r = Number(nums[0]); g = Number(nums[1]); b = Number(nums[2]);
+          }
+        }
+        return (r * 299 + g * 587 + b * 114) / 1000 > 155;
+      }
+
+      // ================================================================
+      // Game Catalog & Bespoke SVG Cover Art
+      // ================================================================
+      const CATEGORIES = [
+        { id: 'all', label: 'الكل' },
+        { id: 'arcade', label: 'أركيد' },
+        { id: 'puzzle', label: 'ألغاز' },
+        { id: 'brain', label: 'ذكاء' },
+        { id: 'reflex', label: 'سرعة' },
+      ];
+
+      const GAMES = [
+        {
+          id: 'brick',
+          title: 'كاسر الطوب',
+          subtitle: 'اكسر كل القوالب والتقط الهدايا',
+          category: 'arcade',
+          categoryLabel: 'أركيد',
+          difficulty: 'متوسطة',
+          scoreUnit: 'نقطة',
+          hint: 'حرّك الماوس أو إصبعك على اللوحة، أو استخدم الأسهم يمين/يسار وSpace للإطلاق.',
+          coverSvg: `
+            <svg viewBox="0 0 360 210" class="w-full h-full object-cover" aria-hidden="true">
+              <defs>
+                <linearGradient id="covBrickBg" x1="0" y1="0" x2="1" y2="1">
+                  <stop offset="0%" stop-color="#0f172a"/><stop offset="100%" stop-color="#1e3a5f"/>
+                </linearGradient>
+              </defs>
+              <rect width="360" height="210" fill="url(#covBrickBg)"/>
+              <circle cx="290" cy="40" r="85" fill="#38bdf8" opacity="0.1"/>
+              <g>
+                <rect x="34" y="28" width="54" height="20" rx="6" fill="#fb7185"/>
+                <rect x="94" y="28" width="54" height="20" rx="6" fill="#fb923c"/>
+                <rect x="154" y="28" width="54" height="20" rx="6" fill="#facc15"/>
+                <rect x="214" y="28" width="54" height="20" rx="6" fill="#34d399"/>
+                <rect x="274" y="28" width="54" height="20" rx="6" fill="#38bdf8"/>
+                <rect x="34" y="54" width="54" height="20" rx="6" fill="#f43f5e"/>
+                <rect x="94" y="54" width="54" height="20" rx="6" fill="#f59e0b"/>
+                <rect x="214" y="54" width="54" height="20" rx="6" fill="#14b8a6"/>
+                <rect x="274" y="54" width="54" height="20" rx="6" fill="#0ea5e9"/>
+                <rect x="94" y="80" width="54" height="20" rx="6" fill="#eab308"/>
+                <rect x="154" y="80" width="54" height="20" rx="6" fill="#38bdf8"/>
+              </g>
+              <path d="M181 104 L184 114 L194 114 L186 120 L189 130 L181 124 L173 130 L176 120 L168 114 L178 114 Z" fill="#fef08a" opacity="0.9"/>
+              <circle cx="155" cy="145" r="5" fill="#fde68a" opacity="0.25"/>
+              <circle cx="169" cy="133" r="7" fill="#fde68a" opacity="0.45"/>
+              <circle cx="184" cy="121" r="10" fill="#fbbf24"/>
+              <rect x="118" y="176" width="124" height="14" rx="7" fill="#34d399"/>
+              <rect x="128" y="179" width="104" height="4" rx="2" fill="#a7f3d0" opacity="0.6"/>
+            </svg>`
+        },
+        {
+          id: 'snake',
+          title: 'ثعبان النجوم',
+          subtitle: 'اجمع النجوم الذهبية وكبّر الثعبان',
+          category: 'arcade',
+          categoryLabel: 'أركيد',
+          difficulty: 'سهلة',
+          scoreUnit: 'نقطة',
+          hint: 'استخدم أسهم الكيبورد أو WASD، أو اسحب بإصبعك / أزرار الاتجاهات أسفل اللوحة.',
+          coverSvg: `
+            <svg viewBox="0 0 360 210" class="w-full h-full object-cover" aria-hidden="true">
+              <defs>
+                <linearGradient id="covSnakeBg" x1="0" y1="0" x2="1" y2="1">
+                  <stop offset="0%" stop-color="#064e3b"/><stop offset="100%" stop-color="#0f766e"/>
+                </linearGradient>
+              </defs>
+              <rect width="360" height="210" fill="url(#covSnakeBg)"/>
+              <circle cx="70" cy="40" r="2.2" fill="#fef08a" opacity="0.8"/>
+              <circle cx="310" cy="160" r="2" fill="#fef08a" opacity="0.7"/>
+              <circle cx="265" cy="36" r="1.8" fill="#a7f3d0" opacity="0.7"/>
+              <circle cx="48" cy="165" r="2.4" fill="#a7f3d0" opacity="0.5"/>
+              <path d="M56 146 H134 Q152 146 152 128 V82 Q152 64 170 64 H238" fill="none" stroke="#34d399" stroke-width="28" stroke-linecap="round" stroke-linejoin="round"/>
+              <path d="M56 146 H134 Q152 146 152 128 V82 Q152 64 170 64 H238" fill="none" stroke="#6ee7b7" stroke-width="8" stroke-linecap="round" stroke-linejoin="round" opacity="0.45"/>
+              <circle cx="238" cy="64" r="18" fill="#10b981"/>
+              <circle cx="244" cy="57" r="4" fill="#ffffff"/>
+              <circle cx="245.5" cy="57" r="2" fill="#064e3b"/>
+              <circle cx="244" cy="71" r="4" fill="#ffffff"/>
+              <circle cx="245.5" cy="71" r="2" fill="#064e3b"/>
+              <path d="M256 64 L269 59 M256 64 L269 69" stroke="#fb7185" stroke-width="3" stroke-linecap="round"/>
+              <g transform="translate(278 128)">
+                <circle r="22" fill="#fbbf24" opacity="0.18"/>
+                <path d="M0 -18 L5 -6 L18 -5 L8 4 L11 17 L0 10 L-11 17 L-8 4 L-18 -5 L-5 -6 Z" fill="#facc15" stroke="#fef08a" stroke-width="1.5"/>
+              </g>
+            </svg>`
+        },
+        {
+          id: 'xo',
+          title: 'إكس أو الذكية',
+          subtitle: 'تحدَّ الذكاء الاصطناعي أو العب مع صديق',
+          category: 'brain',
+          categoryLabel: 'ذكاء',
+          difficulty: 'متدرجة',
+          scoreUnit: 'فوز',
+          hint: 'اضغط على أي خانة فارغة لوضع علامتك. اختر اللعب ضد الذكاء الاصطناعي (سهل/متوسط/لا يُقهر) أو لاعبين.',
+          coverSvg: `
+            <svg viewBox="0 0 360 210" class="w-full h-full object-cover" aria-hidden="true">
+              <defs>
+                <linearGradient id="covXoBg" x1="0" y1="0" x2="1" y2="1">
+                  <stop offset="0%" stop-color="#1e293b"/><stop offset="100%" stop-color="#334155"/>
+                </linearGradient>
+              </defs>
+              <rect width="360" height="210" fill="url(#covXoBg)"/>
+              <rect x="85" y="18" width="190" height="174" rx="18" fill="#0f172a" stroke="#475569" stroke-width="2"/>
+              <line x1="148" y1="32" x2="148" y2="178" stroke="#475569" stroke-width="3.5" stroke-linecap="round"/>
+              <line x1="212" y1="32" x2="212" y2="178" stroke="#475569" stroke-width="3.5" stroke-linecap="round"/>
+              <line x1="100" y1="76" x2="260" y2="76" stroke="#475569" stroke-width="3.5" stroke-linecap="round"/>
+              <line x1="100" y1="134" x2="260" y2="134" stroke="#475569" stroke-width="3.5" stroke-linecap="round"/>
+              <!-- X marks -->
+              <g stroke="#38bdf8" stroke-width="6.5" stroke-linecap="round">
+                <line x1="112" y1="42" x2="136" y2="66"/><line x1="136" y1="42" x2="112" y2="66"/>
+                <line x1="168" y1="93" x2="192" y2="117"/><line x1="192" y1="93" x2="168" y2="117"/>
+                <line x1="224" y1="144" x2="248" y2="168"/><line x1="248" y1="144" x2="224" y2="168"/>
+              </g>
+              <!-- O marks -->
+              <g fill="none" stroke="#fb923c" stroke-width="6.5">
+                <circle cx="236" cy="54" r="13"/>
+                <circle cx="124" cy="156" r="13"/>
+              </g>
+              <!-- Win line -->
+              <line x1="110" y1="40" x2="250" y2="170" stroke="#facc15" stroke-width="5" stroke-linecap="round" opacity="0.85"/>
+            </svg>`
+        },
+        {
+          id: 'memory',
+          title: 'ذاكرة الصور',
+          subtitle: 'اختبر قوة تركيزك وطابق الأزواج بسرعة',
+          category: 'brain',
+          categoryLabel: 'ذكاء',
+          difficulty: 'متدرجة',
+          scoreUnit: 'نقطة',
+          hint: 'اضغط على بطاقتين متتاليتين لكشفهما وحاول مطابقة كل الأزواج بأقل عدد حركات ووقت.',
+          coverSvg: `
+            <svg viewBox="0 0 360 210" class="w-full h-full object-cover" aria-hidden="true">
+              <defs>
+                <linearGradient id="covMemBg" x1="0" y1="0" x2="1" y2="1">
+                  <stop offset="0%" stop-color="#0c4a6e"/><stop offset="100%" stop-color="#115e59"/>
+                </linearGradient>
+              </defs>
+              <rect width="360" height="210" fill="url(#covMemBg)"/>
+              <g transform="translate(52 38) rotate(-8)">
+                <rect width="74" height="96" rx="12" fill="#0284c7" stroke="#bae6fd" stroke-width="2"/>
+                <text x="37" y="58" text-anchor="middle" fill="#ffffff" font-size="36" font-weight="800">?</text>
+              </g>
+              <g transform="translate(142 28)">
+                <rect width="76" height="98" rx="12" fill="#ffffff" stroke="#fbbf24" stroke-width="3"/>
+                <path d="M38 26 L44 40 L59 42 L48 52 L51 67 L38 59 L25 67 L28 52 L17 42 L32 40 Z" fill="#f59e0b"/>
+              </g>
+              <g transform="translate(230 50) rotate(9)">
+                <rect width="76" height="98" rx="12" fill="#ffffff" stroke="#34d399" stroke-width="3"/>
+                <path d="M38 72 C20 58 16 44 26 36 C32 31 38 38 38 40 C38 38 44 31 50 36 C60 44 56 58 38 72 Z" fill="#f43f5e"/>
+              </g>
+              <g transform="translate(115 110) rotate(-4)">
+                <rect width="68" height="84" rx="11" fill="#0f766e" stroke="#99f6e4" stroke-width="2"/>
+                <circle cx="34" cy="42" r="13" fill="none" stroke="#fef08a" stroke-width="4"/>
+              </g>
+            </svg>`
+        },
+        {
+          id: 'puzzle2048',
+          title: '2048',
+          subtitle: 'ادمج الأرقام المتشابهة لتصل إلى 2048',
+          category: 'puzzle',
+          categoryLabel: 'ألغاز',
+          difficulty: 'متوسطة',
+          scoreUnit: 'نقطة',
+          hint: 'استخدم الأسهم أو اسحب بإصبعك في أي اتجاه لدمج المربعات المتشابهة. يتوفر زر للتراجع خطوة واحدة.',
+          coverSvg: `
+            <svg viewBox="0 0 360 210" class="w-full h-full object-cover" aria-hidden="true">
+              <defs>
+                <linearGradient id="cov2048Bg" x1="0" y1="0" x2="1" y2="1">
+                  <stop offset="0%" stop-color="#92400e"/><stop offset="100%" stop-color="#ea580c"/>
+                </linearGradient>
+              </defs>
+              <rect width="360" height="210" fill="url(#cov2048Bg)"/>
+              <rect x="86" y="18" width="188" height="174" rx="16" fill="#78350f" opacity="0.72"/>
+              <g font-family="system-ui, sans-serif" font-weight="900" text-anchor="middle">
+                <rect x="98" y="30" width="76" height="68" rx="10" fill="#fef3c7"/>
+                <text x="136" y="74" fill="#78350f" font-size="26">64</text>
+                <rect x="186" y="30" width="76" height="68" rx="10" fill="#fdba74"/>
+                <text x="224" y="74" fill="#7c2d12" font-size="24">128</text>
+                <rect x="98" y="110" width="76" height="68" rx="10" fill="#f97316"/>
+                <text x="136" y="154" fill="#ffffff" font-size="24">512</text>
+                <rect x="186" y="110" width="76" height="68" rx="10" fill="#facc15" stroke="#fef9c3" stroke-width="2.5"/>
+                <text x="224" y="153" fill="#713f12" font-size="22">2048</text>
+              </g>
+            </svg>`
+        },
+        {
+          id: 'meteor',
+          title: 'صيد النيازك',
+          subtitle: 'راوغ النيازك واجمع بلورات الطاقة',
+          category: 'reflex',
+          categoryLabel: 'سرعة',
+          difficulty: 'حماسية',
+          scoreUnit: 'نقطة',
+          hint: 'حرّك المركبة بالأسهم يمين/يسار أو A/D أو بالماوس واللمس لتفادي النيازك وجمع البلورات والدروع.',
+          coverSvg: `
+            <svg viewBox="0 0 360 210" class="w-full h-full object-cover" aria-hidden="true">
+              <defs>
+                <linearGradient id="covMetBg" x1="0" y1="0" x2="0" y2="1">
+                  <stop offset="0%" stop-color="#020617"/><stop offset="100%" stop-color="#1e293b"/>
+                </linearGradient>
+              </defs>
+              <rect width="360" height="210" fill="url(#covMetBg)"/>
+              <circle cx="44" cy="30" r="1.8" fill="#ffffff" opacity="0.8"/>
+              <circle cx="115" cy="52" r="1.4" fill="#cbd5e1" opacity="0.6"/>
+              <circle cx="290" cy="38" r="2.1" fill="#ffffff" opacity="0.7"/>
+              <circle cx="322" cy="118" r="1.6" fill="#7dd3fc" opacity="0.8"/>
+              <circle cx="62" cy="138" r="1.5" fill="#ffffff" opacity="0.6"/>
+              <!-- Meteors -->
+              <g>
+                <path d="M88 52 L118 22" stroke="#f97316" stroke-width="10" stroke-linecap="round" opacity="0.35"/>
+                <polygon points="74,40 94,34 106,49 97,68 77,70 67,54" fill="#78716c" stroke="#d6d3d1" stroke-width="1.5"/>
+                <circle cx="84" cy="50" r="4" fill="#57534e"/>
+              </g>
+              <g>
+                <path d="M266 78 L296 42" stroke="#ef4444" stroke-width="12" stroke-linecap="round" opacity="0.32"/>
+                <polygon points="248,65 272,57 288,75 276,97 251,95 240,78" fill="#78716c" stroke="#d6d3d1" stroke-width="1.5"/>
+                <circle cx="261" cy="76" r="5" fill="#57534e"/>
+              </g>
+              <!-- Crystal -->
+              <g transform="translate(182 88)">
+                <circle r="22" fill="#38bdf8" opacity="0.22"/>
+                <polygon points="0,-18 12,0 0,18 -12,0" fill="#38bdf8" stroke="#e0f2fe" stroke-width="2"/>
+              </g>
+              <!-- Ship -->
+              <g transform="translate(180 162)">
+                <polygon points="-8,18 0,34 8,18" fill="#fb923c"/>
+                <polygon points="0,-24 22,18 7,14 0,20 -7,14 -22,18" fill="#f8fafc" stroke="#38bdf8" stroke-width="2"/>
+                <ellipse cx="0" cy="-2" rx="5" ry="9" fill="#0ea5e9"/>
+              </g>
+            </svg>`
+        },
+      ];
+
+      // ================================================================
+      // Portal Rendering & Navigation
+      // ================================================================
+      let activeCategory = 'all';
+      let searchQuery = '';
+      let activeGameCleanup = null;
+      let activeGameId = null;
+      let activeGameRestart = null;
+
+      const portalView = document.getElementById('portal-view');
+      const stageView = document.getElementById('stage-view');
+      const gamesGrid = document.getElementById('games-grid');
+      const emptySearch = document.getElementById('empty-search');
+      const categoryFilters = document.getElementById('category-filters');
+      const visibleGamesCount = document.getElementById('visible-games-count');
+      const searchInput = document.getElementById('search-input');
+      const searchInputMobile = document.getElementById('search-input-mobile');
+      const headerSearchWrap = document.getElementById('header-search-wrap');
+      const gameMount = document.getElementById('game-mount');
+      const stageTitle = document.getElementById('stage-title');
+      const stageSubtitle = document.getElementById('stage-subtitle');
+      const stageControlsHint = document.getElementById('stage-controls-hint');
+      const hudScore = document.getElementById('hud-score');
+      const hudBest = document.getElementById('hud-best');
+      const hudExtra = document.getElementById('hud-extra');
+      const stageQuickSwitch = document.getElementById('stage-quick-switch');
+
+      function updateHeaderStats() {
+        document.getElementById('total-score-val').textContent = getTotalScore().toLocaleString('en-US');
+        const playedCount = GAMES.filter(g => state.played[g.id]).length;
+        document.getElementById('played-count-text').textContent = `جرّبت ${playedCount} من ${GAMES.length} ألعاب`;
+      }
+
+      function updateSoundIcons() {
+        document.getElementById('sound-icon-on').classList.toggle('hidden', state.muted);
+        document.getElementById('sound-icon-off').classList.toggle('hidden', !state.muted);
+      }
+
+      function renderCategories() {
+        categoryFilters.innerHTML = CATEGORIES.map(cat => {
+          const active = cat.id === activeCategory;
+          return `
+            <button
+              type="button"
+              role="tab"
+              aria-selected="${active}"
+              data-cat="${cat.id}"
+              class="pill-btn h-9 px-4 rounded-xl text-xs sm:text-sm font-bold whitespace-nowrap border ${
+                active
+                  ? 'bg-[var(--primary)] text-[var(--primary-foreground)] border-transparent shadow-sm'
+                  : 'bg-[var(--card)] text-[var(--foreground)] border-[var(--border)] hover:border-[var(--primary)]'
+              }"
+            >
+              ${cat.label}
+            </button>
+          `;
+        }).join('');
+
+        categoryFilters.querySelectorAll('button').forEach(btn => {
+          btn.addEventListener('click', () => {
+            SFX.click();
+            activeCategory = btn.dataset.cat;
+            renderCategories();
+            renderGamesGrid();
+          });
+        });
+      }
+
+      function renderGamesGrid() {
+        const q = searchQuery.trim().toLowerCase();
+        const filtered = GAMES.filter(g => {
+          const matchesCat = activeCategory === 'all' || g.category === activeCategory;
+          const matchesSearch = !q || g.title.toLowerCase().includes(q) || g.subtitle.toLowerCase().includes(q) || g.categoryLabel.toLowerCase().includes(q);
+          return matchesCat && matchesSearch;
+        });
+
+        const n = filtered.length;
+        visibleGamesCount.innerHTML = n === 0
+          ? 'لا توجد ألعاب مطابقة'
+          : n === 1
+            ? 'عرض <span class="font-bold text-[var(--foreground)]">لعبة واحدة</span>'
+            : n === 2
+              ? 'عرض <span class="font-bold text-[var(--foreground)]">لعبتين</span>'
+              : `عرض <span class="font-bold text-[var(--foreground)]">${n}</span> ألعاب`;
+        emptySearch.classList.toggle('hidden', filtered.length > 0);
+        gamesGrid.classList.toggle('hidden', filtered.length === 0);
+
+        gamesGrid.innerHTML = filtered.map(g => {
+          const best = getBest(g.id);
+          return `
+            <article class="surface-card game-card rounded-2xl overflow-hidden flex flex-col cursor-pointer" data-game-id="${g.id}" tabindex="0" role="button" aria-label="العب ${g.title}">
+              <div class="card-art relative aspect-[16/9.5] overflow-hidden bg-slate-900">
+                ${g.coverSvg}
+                <span class="absolute top-3 right-3 px-2.5 py-1 rounded-lg text-xs font-bold bg-black/55 text-white backdrop-blur-sm border border-white/15">
+                  ${g.categoryLabel}
+                </span>
+                ${best > 0 ? `
+                  <span class="absolute top-3 left-3 px-2.5 py-1 rounded-lg text-xs font-bold bg-amber-400 text-slate-950 flex items-center gap-1 shadow">
+                    <svg class="w-3.5 h-3.5 fill-current" viewBox="0 0 24 24"><path d="M12 2l2.9 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l7.1-1.01L12 2z"/></svg>
+                    <span class="tabular-nums">${best}</span>
+                  </span>
+                ` : ''}
+              </div>
+              <div class="p-4 flex-1 flex flex-col justify-between gap-4">
+                <div>
+                  <div class="flex items-center justify-between gap-2 mb-1">
+                    <h3 class="text-base sm:text-lg font-black text-[var(--foreground)]">${g.title}</h3>
+                    <span class="text-xs font-medium text-[var(--muted-foreground)]">${g.difficulty}</span>
+                  </div>
+                  <p class="text-xs sm:text-sm text-[var(--muted-foreground)] leading-relaxed">${g.subtitle}</p>
+                </div>
+                <div class="flex items-center justify-between pt-2 border-t border-[var(--border)]">
+                  <span class="text-xs font-medium text-[var(--muted-foreground)]">
+                    ${best > 0 ? `أعلى رقم: <strong class="text-[var(--foreground)] tabular-nums">${best}</strong>` : 'لم تلعبها بعد'}
+                  </span>
+                  <span class="inline-flex items-center gap-1.5 text-xs font-extrabold text-[var(--primary)]">
+                    <span>العب الآن</span>
+                    <svg class="w-4 h-4 rotate-180" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                      <polyline points="9 18 15 12 9 6"></polyline>
+                    </svg>
+                  </span>
+                </div>
+              </div>
+            </article>
+          `;
+        }).join('');
+
+        gamesGrid.querySelectorAll('[data-game-id]').forEach(card => {
+          const open = () => {
+            SFX.click();
+            openGame(card.dataset.gameId);
+          };
+          card.addEventListener('click', open);
+          card.addEventListener('keydown', e => {
+            if (e.key === 'Enter' || e.key === ' ') {
+              e.preventDefault();
+              open();
+            }
+          });
+        });
+      }
+
+      function closeCurrentGame() {
+        if (typeof activeGameCleanup === 'function') {
+          try { activeGameCleanup(); } catch (e) {}
+        }
+        activeGameCleanup = null;
+        activeGameRestart = null;
+        activeGameId = null;
+        gameMount.innerHTML = '';
+        hudExtra.classList.add('hidden');
+        hudExtra.innerHTML = '';
+      }
+
+      function showPortal() {
+        closeCurrentGame();
+        stageView.classList.add('hidden');
+        portalView.classList.remove('hidden');
+        headerSearchWrap.classList.remove('md:invisible');
+        renderGamesGrid();
+        updateHeaderStats();
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      }
+
+      function setHud({ score = 0, best = null, extra = null }) {
+        hudScore.textContent = Number(score).toLocaleString('en-US');
+        if (best !== null) {
+          hudBest.textContent = Number(best).toLocaleString('en-US');
+        }
+        if (extra === null || extra === '') {
+          hudExtra.classList.add('hidden');
+        } else {
+          hudExtra.classList.remove('hidden');
+          hudExtra.innerHTML = extra;
+        }
+      }
+
+      function renderQuickSwitch() {
+        stageQuickSwitch.innerHTML = GAMES.filter(g => g.id !== activeGameId).map(g => `
+          <button type="button" data-switch="${g.id}" class="h-8 px-2.5 rounded-lg border border-[var(--border)] bg-[var(--background)] hover:border-[var(--primary)] text-xs font-bold text-[var(--foreground)] whitespace-nowrap transition-colors">
+            ${g.title}
+          </button>
+        `).join('');
+        stageQuickSwitch.querySelectorAll('[data-switch]').forEach(btn => {
+          btn.addEventListener('click', () => {
+            SFX.click();
+            openGame(btn.dataset.switch);
+          });
+        });
+      }
+
+      function openGame(id) {
+        const game = GAMES.find(g => g.id === id);
+        if (!game) return;
+        closeCurrentGame();
+        activeGameId = id;
+        markPlayed(id);
+
+        portalView.classList.add('hidden');
+        stageView.classList.remove('hidden');
+        // re-trigger animation
+        stageView.classList.remove('stage-enter');
+        void stageView.offsetWidth;
+        stageView.classList.add('stage-enter');
+        headerSearchWrap.classList.add('md:invisible');
+
+        stageTitle.textContent = game.title;
+        stageSubtitle.textContent = game.subtitle;
+        stageControlsHint.textContent = game.hint;
+        setHud({ score: 0, best: getBest(id), extra: null });
+        renderQuickSwitch();
+
+        const launchers = {
+          snake: launchSnake,
+          brick: launchBrickBreaker,
+          xo: launchTicTacToe,
+          memory: launchMemory,
+          puzzle2048: launch2048,
+          meteor: launchMeteor,
+        };
+
+        const result = launchers[id](gameMount, {
+          setHud,
+          recordScore: (s) => recordScore(id, s),
+          getBest: () => getBest(id),
+        });
+
+        activeGameCleanup = result.cleanup;
+        activeGameRestart = result.restart;
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      }
+
+      // ================================================================
+      // Shared Overlay Helper for Canvas Games
+      // ================================================================
+      function createCanvasOverlay(parent, { title, subtitle, buttonText, onAction, extraHtml = '' }) {
+        let existing = parent.querySelector('.game-overlay');
+        if (existing) existing.remove();
+        const el = document.createElement('div');
+        el.className = 'game-overlay absolute inset-0 rounded-xl flex flex-col items-center justify-center text-center p-5 bg-slate-950/75 backdrop-blur-sm text-white z-10';
+        el.innerHTML = `
+          <h3 class="text-xl sm:text-2xl font-black mb-1.5">${title}</h3>
+          <p class="text-xs sm:text-sm text-slate-200 max-w-xs mb-4 leading-relaxed">${subtitle}</p>
+          ${extraHtml}
+          <button type="button" class="overlay-action h-11 px-6 rounded-xl bg-amber-400 hover:bg-amber-300 text-slate-950 font-extrabold text-sm shadow-lg transition-transform active:scale-95">
+            ${buttonText}
+          </button>
+        `;
+        el.querySelector('.overlay-action').addEventListener('click', () => {
+          SFX.click();
+          el.remove();
+          onAction();
+        });
+        parent.appendChild(el);
+        return el;
+      }
+
+      // ================================================================
+      // GAME 1: STAR SNAKE (ثعبان النجوم)
+      // ================================================================
+      function launchSnake(mount, ctx) {
+        const GRID = 20;
+        const SIZE = 480;
+        const CELL = SIZE / GRID;
+
+        mount.innerHTML = `
+          <div class="w-full max-w-[500px] space-y-3">
+            <div class="flex items-center justify-between gap-2 text-xs">
+              <label class="inline-flex items-center gap-2 cursor-pointer select-none font-bold text-[var(--foreground)]">
+                <input id="snake-wrap-toggle" type="checkbox" checked class="accent-emerald-500 w-4 h-4 rounded" />
+                <span>العبور من الحواف</span>
+              </label>
+              <button id="snake-pause-btn" type="button" class="h-8 px-3 rounded-lg border border-[var(--border)] bg-[var(--background)] font-bold hover:border-[var(--primary)]">إيقاف مؤقت</button>
+            </div>
+            <div id="snake-wrap" class="relative w-full aspect-square rounded-xl overflow-hidden border border-[var(--border)] shadow-inner">
+              <canvas id="snake-canvas" width="${SIZE}" height="${SIZE}" class="game-canvas w-full h-full"></canvas>
+            </div>
+            <!-- Mobile D-Pad -->
+            <div class="grid grid-cols-3 gap-2 w-48 mx-auto sm:hidden pt-1" dir="ltr">
+              <div></div>
+              <button type="button" data-dir="0,-1" class="h-12 rounded-xl bg-[var(--background)] border border-[var(--border)] font-black text-lg active:scale-95">↑</button>
+              <div></div>
+              <button type="button" data-dir="-1,0" class="h-12 rounded-xl bg-[var(--background)] border border-[var(--border)] font-black text-lg active:scale-95">←</button>
+              <button type="button" data-dir="0,1" class="h-12 rounded-xl bg-[var(--background)] border border-[var(--border)] font-black text-lg active:scale-95">↓</button>
+              <button type="button" data-dir="1,0" class="h-12 rounded-xl bg-[var(--background)] border border-[var(--border)] font-black text-lg active:scale-95">→</button>
+            </div>
+          </div>
+        `;
+
+        const wrap = mount.querySelector('#snake-wrap');
+        const canvas = mount.querySelector('#snake-canvas');
+        const g = canvas.getContext('2d');
+        const wrapToggle = mount.querySelector('#snake-wrap-toggle');
+        const pauseBtn = mount.querySelector('#snake-pause-btn');
+
+        let snake, dir, nextQueue, food, bonus, score, speedMs, running, paused, lastStep, rafId, gameOverFlag;
+        let particles = [];
+        let touchStart = null;
+
+        function randFree() {
+          for (let tries = 0; tries < 200; tries++) {
+            const p = { x: Math.floor(Math.random() * GRID), y: Math.floor(Math.random() * GRID) };
+            if (!snake.some(s => s.x === p.x && s.y === p.y) && (!food || p.x !== food.x || p.y !== food.y) && (!bonus || p.x !== bonus.x || p.y !== bonus.y)) {
+              return p;
+            }
+          }
+          return { x: 0, y: 0 };
+        }
+
+        function spawnParticles(cx, cy, color, count = 10) {
+          for (let i = 0; i < count; i++) {
+            const a = (Math.PI * 2 * i) / count + Math.random() * 0.4;
+            const spd = 1.5 + Math.random() * 2.5;
+            particles.push({ x: cx, y: cy, vx: Math.cos(a) * spd, vy: Math.sin(a) * spd, life: 1, color });
+          }
+        }
+
+        function reset(autoStart = false) {
+          const old = wrap.querySelector('.game-overlay');
+          if (old) old.remove();
+          snake = [{ x: 10, y: 10 }, { x: 9, y: 10 }, { x: 8, y: 10 }];
+          dir = { x: 1, y: 0 };
+          nextQueue = [];
+          bonus = null;
+          food = randFree();
+          score = 0;
+          speedMs = 135;
+          paused = false;
+          gameOverFlag = false;
+          running = autoStart;
+          particles = [];
+          pauseBtn.textContent = 'إيقاف مؤقت';
+          ctx.setHud({ score: 0, best: ctx.getBest(), extra: `الطول: ${snake.length}` });
+          draw();
+          if (!autoStart) {
+            createCanvasOverlay(wrap, {
+              title: 'ثعبان النجوم',
+              subtitle: 'التهم النجوم الذهبية ليكبر الثعبان وتزداد السرعة. النجمة الوردية تمنحك نقاطاً مضاعفة!',
+              buttonText: 'ابدأ اللعب',
+              onAction: () => {
+                running = true;
+                lastStep = performance.now();
+              },
+            });
+          } else {
+            lastStep = performance.now();
+          }
+        }
+
+        function queueDir(dx, dy) {
+          const last = nextQueue.length ? nextQueue[nextQueue.length - 1] : dir;
+          if (dx === -last.x && dy === -last.y) return;
+          if (dx === last.x && dy === last.y) return;
+          if (nextQueue.length < 2) nextQueue.push({ x: dx, y: dy });
+        }
+
+        function step() {
+          if (nextQueue.length) dir = nextQueue.shift();
+          let nx = snake[0].x + dir.x;
+          let ny = snake[0].y + dir.y;
+
+          if (wrapToggle.checked) {
+            nx = (nx + GRID) % GRID;
+            ny = (ny + GRID) % GRID;
+          } else if (nx < 0 || ny < 0 || nx >= GRID || ny >= GRID) {
+            return endGame();
+          }
+
+          if (snake.some(s => s.x === nx && s.y === ny)) {
+            return endGame();
+          }
+
+          snake.unshift({ x: nx, y: ny });
+
+          if (food && nx === food.x && ny === food.y) {
+            score += 10;
+            SFX.point();
+            spawnParticles((nx + 0.5) * CELL, (ny + 0.5) * CELL, '#facc15', 12);
+            food = randFree();
+            speedMs = Math.max(66, 135 - Math.floor(score / 40) * 6);
+            if (!bonus && score > 0 && score % 50 === 0) {
+              bonus = { ...randFree(), ttl: 42 };
+            }
+          } else if (bonus && nx === bonus.x && ny === bonus.y) {
+            score += 35;
+            SFX.bonus();
+            spawnParticles((nx + 0.5) * CELL, (ny + 0.5) * CELL, '#fb7185', 18);
+            bonus = null;
+          } else {
+            snake.pop();
+          }
+
+          if (bonus) {
+            bonus.ttl--;
+            if (bonus.ttl <= 0) bonus = null;
+          }
+
+          const isNew = ctx.recordScore(score);
+          ctx.setHud({ score, best: isNew ? score : ctx.getBest(), extra: `الطول: ${snake.length}` });
+        }
+
+        function endGame() {
+          running = false;
+          gameOverFlag = true;
+          SFX.over();
+          const isNew = ctx.recordScore(score);
+          createCanvasOverlay(wrap, {
+            title: isNew && score > 0 ? 'رقم قياسي جديد!' : 'انتهت اللعبة',
+            subtitle: `جمعت ${score} نقطة ووصل طول الثعبان إلى ${snake.length}.`,
+            buttonText: 'العب مجدداً',
+            onAction: () => reset(true),
+          });
+        }
+
+        function drawStar(cx, cy, outerR, innerR, color) {
+          g.save();
+          g.translate(cx, cy);
+          g.beginPath();
+          for (let i = 0; i < 10; i++) {
+            const r = i % 2 === 0 ? outerR : innerR;
+            const a = (Math.PI / 5) * i - Math.PI / 2;
+            if (i === 0) g.moveTo(Math.cos(a) * r, Math.sin(a) * r);
+            else g.lineTo(Math.cos(a) * r, Math.sin(a) * r);
+          }
+          g.closePath();
+          g.fillStyle = color;
+          g.fill();
+          g.restore();
+        }
+
+        function draw() {
+          const t = getThemeColors();
+          g.fillStyle = t.isLight ? '#f0fdf4' : '#052e2b';
+          g.fillRect(0, 0, SIZE, SIZE);
+
+          // Subtle checkerboard
+          g.fillStyle = t.isLight ? 'rgba(16, 185, 129, 0.08)' : 'rgba(255, 255, 255, 0.035)';
+          for (let y = 0; y < GRID; y++) {
+            for (let x = 0; x < GRID; x++) {
+              if ((x + y) % 2 === 0) g.fillRect(x * CELL, y * CELL, CELL, CELL);
+            }
+          }
+
+          // Food star
+          if (food) {
+            const pulse = 1 + Math.sin(performance.now() * 0.008) * 0.1;
+            const cx = (food.x + 0.5) * CELL;
+            const cy = (food.y + 0.5) * CELL;
+            g.fillStyle = 'rgba(250, 204, 21, 0.25)';
+            g.beginPath();
+            g.arc(cx, cy, CELL * 0.52 * pulse, 0, Math.PI * 2);
+            g.fill();
+            drawStar(cx, cy, CELL * 0.42 * pulse, CELL * 0.2 * pulse, '#f59e0b');
+            drawStar(cx, cy, CELL * 0.3 * pulse, CELL * 0.15 * pulse, '#fef08a');
+          }
+
+          // Bonus crystal star
+          if (bonus) {
+            const cx = (bonus.x + 0.5) * CELL;
+            const cy = (bonus.y + 0.5) * CELL;
+            const blink = bonus.ttl < 12 && Math.floor(bonus.ttl / 2) % 2 === 0 ? 0.35 : 1;
+            g.save();
+            g.globalAlpha = blink;
+            g.fillStyle = 'rgba(244, 63, 94, 0.28)';
+            g.beginPath();
+            g.arc(cx, cy, CELL * 0.56, 0, Math.PI * 2);
+            g.fill();
+            drawStar(cx, cy, CELL * 0.46, CELL * 0.22, '#f43f5e');
+            g.restore();
+          }
+
+          // Snake body
+          for (let i = snake.length - 1; i >= 0; i--) {
+            const seg = snake[i];
+            const pad = i === 0 ? 1 : 2.2;
+            const x = seg.x * CELL + pad;
+            const y = seg.y * CELL + pad;
+            const w = CELL - pad * 2;
+            const ratio = i / Math.max(1, snake.length);
+            g.fillStyle = i === 0 ? '#059669' : (t.isLight ? `hsl(158, 72%, ${38 + ratio * 18}%)` : `hsl(160, 75%, ${48 - ratio * 18}%)`);
+            g.beginPath();
+            g.roundRect(x, y, w, w, i === 0 ? 8 : 6);
+            g.fill();
+
+            if (i === 0) {
+              const ex = seg.x * CELL + CELL / 2;
+              const ey = seg.y * CELL + CELL / 2;
+              const ox = dir.x * 5;
+              const oy = dir.y * 5;
+              const px = -dir.y * 5;
+              const py = dir.x * 5;
+              g.fillStyle = '#ffffff';
+              g.beginPath();
+              g.arc(ex + ox + px, ey + oy + py, 3.2, 0, Math.PI * 2);
+              g.arc(ex + ox - px, ey + oy - py, 3.2, 0, Math.PI * 2);
+              g.fill();
+              g.fillStyle = '#064e3b';
+              g.beginPath();
+              g.arc(ex + ox + px + dir.x, ey + oy + py + dir.y, 1.6, 0, Math.PI * 2);
+              g.arc(ex + ox - px + dir.x, ey + oy - py + dir.y, 1.6, 0, Math.PI * 2);
+              g.fill();
+            }
+          }
+
+          // Particles
+          particles = particles.filter(p => p.life > 0);
+          for (const p of particles) {
+            p.x += p.vx;
+            p.y += p.vy;
+            p.life -= 0.05;
+            g.globalAlpha = Math.max(0, p.life);
+            g.fillStyle = p.color;
+            g.beginPath();
+            g.arc(p.x, p.y, 3, 0, Math.PI * 2);
+            g.fill();
+          }
+          g.globalAlpha = 1;
+        }
+
+        function loop(now) {
+          if (running && !paused && now - lastStep >= speedMs) {
+            lastStep = now;
+            step();
+          }
+          draw();
+          rafId = requestAnimationFrame(loop);
+        }
+
+        function onKey(e) {
+          const map = {
+            ArrowUp: [0, -1], w: [0, -1], W: [0, -1],
+            ArrowDown: [0, 1], s: [0, 1], S: [0, 1],
+            ArrowLeft: [-1, 0], a: [-1, 0], A: [-1, 0],
+            ArrowRight: [1, 0], d: [1, 0], D: [1, 0],
+          };
+          if (map[e.key]) {
+            e.preventDefault();
+            if (!running && !gameOverFlag) {
+              const old = wrap.querySelector('.game-overlay');
+              if (old) old.remove();
+              running = true;
+              lastStep = performance.now();
+            }
+            queueDir(...map[e.key]);
+          } else if (e.key === ' ' && running) {
+            e.preventDefault();
+            togglePause();
+          }
+        }
+
+        function togglePause() {
+          if (!running || gameOverFlag) return;
+          paused = !paused;
+          pauseBtn.textContent = paused ? 'استئناف' : 'إيقاف مؤقت';
+        }
+
+        function onTouchStart(e) {
+          const t = e.touches[0];
+          touchStart = { x: t.clientX, y: t.clientY };
+        }
+
+        function onTouchMove(e) {
+          if (!touchStart) return;
+          const t = e.touches[0];
+          const dx = t.clientX - touchStart.x;
+          const dy = t.clientY - touchStart.y;
+          if (Math.hypot(dx, dy) > 22) {
+            if (Math.abs(dx) > Math.abs(dy)) queueDir(dx > 0 ? 1 : -1, 0);
+            else queueDir(0, dy > 0 ? 1 : -1);
+            touchStart = { x: t.clientX, y: t.clientY };
+          }
+        }
+
+        function onTouchEnd() { touchStart = null; }
+
+        mount.querySelectorAll('[data-dir]').forEach(btn => {
+          btn.addEventListener('pointerdown', (e) => {
+            e.preventDefault();
+            const [dx, dy] = btn.dataset.dir.split(',').map(Number);
+            if (!running && !gameOverFlag) {
+              const old = wrap.querySelector('.game-overlay');
+              if (old) old.remove();
+              running = true;
+              lastStep = performance.now();
+            }
+            queueDir(dx, dy);
+          });
+        });
+
+        pauseBtn.addEventListener('click', togglePause);
+        window.addEventListener('keydown', onKey);
+        window.addEventListener('themechange', draw);
+        canvas.addEventListener('touchstart', onTouchStart, { passive: true });
+        canvas.addEventListener('touchmove', onTouchMove, { passive: true });
+        canvas.addEventListener('touchend', onTouchEnd);
+
+        reset(false);
+        rafId = requestAnimationFrame(loop);
+
+        return {
+          restart: () => reset(true),
+          cleanup: () => {
+            cancelAnimationFrame(rafId);
+            window.removeEventListener('keydown', onKey);
+            window.removeEventListener('themechange', draw);
+            canvas.removeEventListener('touchstart', onTouchStart);
+            canvas.removeEventListener('touchmove', onTouchMove);
+            canvas.removeEventListener('touchend', onTouchEnd);
+          }
+        };
+      }
+
+      // ================================================================
+      // GAME 2: BRICK BREAKER (كاسر الطوب)
+      // ================================================================
+      function launchBrickBreaker(mount, ctx) {
+        const W = 560;
+        const H = 420;
+        const PALETTE = ['#f43f5e', '#f97316', '#facc15', '#10b981', '#0ea5e9'];
+
+        mount.innerHTML = `
+          <div id="brick-wrap" class="relative w-full max-w-[580px] aspect-[4/3] rounded-xl overflow-hidden border border-[var(--border)] shadow-inner">
+            <canvas id="brick-canvas" width="${W}" height="${H}" class="game-canvas w-full h-full"></canvas>
+          </div>
+        `;
+
+        const wrap = mount.querySelector('#brick-wrap');
+        const canvas = mount.querySelector('#brick-canvas');
+        const g = canvas.getContext('2d');
+
+        let paddle, balls, bricks, powerups, particles, score, lives, level, running, launched, rafId, lastTime;
+        let keys = { left: false, right: false };
+
+        function buildLevel(lvl) {
+          const rows = Math.min(6, 4 + Math.floor((lvl - 1) / 1));
+          const cols = 8;
+          const gap = 8;
+          const marginX = 24;
+          const bw = (W - marginX * 2 - gap * (cols - 1)) / cols;
+          const bh = 22;
+          const arr = [];
+          for (let r = 0; r < rows; r++) {
+            for (let c = 0; c < cols; c++) {
+              // Pattern variety per level
+              if (lvl % 3 === 2 && (r + c) % 2 === 1 && r > 0 && r < rows - 1) continue;
+              if (lvl % 3 === 0 && (c === 3 || c === 4) && r === 2) continue;
+              const hp = r === 0 && lvl >= 2 ? 2 : 1;
+              arr.push({
+                x: marginX + c * (bw + gap),
+                y: 48 + r * (bh + gap),
+                w: bw,
+                h: bh,
+                hp,
+                maxHp: hp,
+                color: PALETTE[r % PALETTE.length],
+              });
+            }
+          }
+          return arr;
+        }
+
+        function resetBallOnPaddle() {
+          launched = false;
+          balls = [{
+            x: paddle.x + paddle.w / 2,
+            y: paddle.y - 10,
+            vx: (Math.random() > 0.5 ? 1 : -1) * 230,
+            vy: -290 - Math.min(80, level * 15),
+            r: 8,
+          }];
+        }
+
+        function updateHud() {
+          const hearts = '❤'.repeat(Math.max(0, lives));
+          ctx.setHud({ score, best: ctx.getBest(), extra: `مستوى ${level} | ${hearts}` });
+        }
+
+        function startNewGame(autoPlay = false) {
+          const old = wrap.querySelector('.game-overlay');
+          if (old) old.remove();
+          score = 0;
+          lives = 3;
+          level = 1;
+          paddle = { w: 108, h: 14, x: W / 2 - 54, y: H - 30, targetW: 108, wideTimer: 0 };
+          bricks = buildLevel(level);
+          powerups = [];
+          particles = [];
+          resetBallOnPaddle();
+          running = autoPlay;
+          launched = autoPlay;
+          updateHud();
+          if (!autoPlay) {
+            createCanvasOverlay(wrap, {
+              title: 'كاسر الطوب',
+              subtitle: 'حطّم جميع القوالب والتقط المكافآت: توسيع المضرب، كرات إضافية، وحياة زيادة!',
+              buttonText: 'ابدأ اللعب',
+              onAction: () => {
+                running = true;
+                launched = true;
+                lastTime = performance.now();
+              }
+            });
+          } else {
+            lastTime = performance.now();
+          }
+        }
+
+        function burst(x, y, color, count = 10) {
+          for (let i = 0; i < count; i++) {
+            const a = Math.random() * Math.PI * 2;
+            const s = 60 + Math.random() * 140;
+            particles.push({ x, y, vx: Math.cos(a) * s, vy: Math.sin(a) * s, life: 0.45, color });
+          }
+        }
+
+        function update(dt) {
+          if (!running) return;
+
+          // Keyboard paddle move
+          const pSpeed = 470;
+          if (keys.left) paddle.x -= pSpeed * dt;
+          if (keys.right) paddle.x += pSpeed * dt;
+          paddle.x = Math.max(8, Math.min(W - paddle.w - 8, paddle.x));
+
+          // Wide paddle timer
+          if (paddle.wideTimer > 0) {
+            paddle.wideTimer -= dt;
+            if (paddle.wideTimer <= 0) {
+              const center = paddle.x + paddle.w / 2;
+              paddle.w = 108;
+              paddle.x = Math.max(8, Math.min(W - paddle.w - 8, center - paddle.w / 2));
+            }
+          }
+
+          if (!launched) {
+            balls[0].x = paddle.x + paddle.w / 2;
+            balls[0].y = paddle.y - balls[0].r - 2;
+            return;
+          }
+
+          // Balls
+          for (let bi = balls.length - 1; bi >= 0; bi--) {
+            const b = balls[bi];
+            b.x += b.vx * dt;
+            b.y += b.vy * dt;
+
+            if (b.x - b.r < 0) { b.x = b.r; b.vx = Math.abs(b.vx); SFX.bounce(); }
+            if (b.x + b.r > W) { b.x = W - b.r; b.vx = -Math.abs(b.vx); SFX.bounce(); }
+            if (b.y - b.r < 0) { b.y = b.r; b.vy = Math.abs(b.vy); SFX.bounce(); }
+
+            // Paddle hit
+            if (b.vy > 0 && b.y + b.r >= paddle.y && b.y - b.r <= paddle.y + paddle.h && b.x >= paddle.x - 4 && b.x <= paddle.x + paddle.w + 4) {
+              const hit = ((b.x - (paddle.x + paddle.w / 2)) / (paddle.w / 2));
+              const speed = Math.min(480, Math.hypot(b.vx, b.vy) * 1.015);
+              const angle = hit * 1.05; // radians
+              b.vx = Math.sin(angle) * speed;
+              b.vy = -Math.cos(angle) * speed;
+              b.y = paddle.y - b.r - 1;
+              SFX.bounce();
+            }
+
+            // Brick collision
+            for (let i = bricks.length - 1; i >= 0; i--) {
+              const br = bricks[i];
+              if (b.x + b.r > br.x && b.x - b.r < br.x + br.w && b.y + b.r > br.y && b.y - b.r < br.y + br.h) {
+                const overlapL = (b.x + b.r) - br.x;
+                const overlapR = (br.x + br.w) - (b.x - b.r);
+                const overlapT = (b.y + b.r) - br.y;
+                const overlapB = (br.y + br.h) - (b.y - b.r);
+                const minOverlap = Math.min(overlapL, overlapR, overlapT, overlapB);
+                if (minOverlap === overlapL || minOverlap === overlapR) b.vx *= -1;
+                else b.vy *= -1;
+
+                br.hp--;
+                if (br.hp <= 0) {
+                  burst(br.x + br.w / 2, br.y + br.h / 2, br.color, 12);
+                  bricks.splice(i, 1);
+                  score += 10 * level;
+                  SFX.breakBrick(Math.min(6, level));
+                  if (Math.random() < 0.22) {
+                    const types = ['wide', 'multi', 'life'];
+                    const type = types[Math.floor(Math.random() * types.length)];
+                    powerups.push({ x: br.x + br.w / 2, y: br.y + br.h / 2, vy: 135, type });
+                  }
+                } else {
+                  score += 5;
+                  SFX.bounce();
+                }
+                ctx.recordScore(score);
+                updateHud();
+                break;
+              }
+            }
+
+            if (b.y - b.r > H + 10) {
+              balls.splice(bi, 1);
+            }
+          }
+
+          if (balls.length === 0) {
+            lives--;
+            updateHud();
+            if (lives <= 0) {
+              running = false;
+              SFX.over();
+              const isNew = ctx.recordScore(score);
+              createCanvasOverlay(wrap, {
+                title: isNew && score > 0 ? 'رقم قياسي جديد!' : 'انتهت المحاولات',
+                subtitle: `وصلت للمستوى ${level} وجمعت ${score} نقطة.`,
+                buttonText: 'العب مجدداً',
+                onAction: () => startNewGame(true),
+              });
+              return;
+            } else {
+              SFX.wrong();
+              resetBallOnPaddle();
+            }
+          }
+
+          // Power-ups
+          for (let i = powerups.length - 1; i >= 0; i--) {
+            const p = powerups[i];
+            p.y += p.vy * dt;
+            if (p.y + 12 >= paddle.y && p.y - 12 <= paddle.y + paddle.h && p.x >= paddle.x && p.x <= paddle.x + paddle.w) {
+              SFX.bonus();
+              if (p.type === 'wide') {
+                const center = paddle.x + paddle.w / 2;
+                paddle.w = 156;
+                paddle.wideTimer = 9;
+                paddle.x = Math.max(8, Math.min(W - paddle.w - 8, center - paddle.w / 2));
+              } else if (p.type === 'multi' && balls.length < 5) {
+                const src = balls[0];
+                balls.push({ x: src.x, y: src.y, vx: -src.vx * 0.9 + 60, vy: src.vy, r: src.r });
+                balls.push({ x: src.x, y: src.y, vx: src.vx * 0.9 - 60, vy: src.vy, r: src.r });
+              } else if (p.type === 'life') {
+                lives = Math.min(5, lives + 1);
+                updateHud();
+              }
+              powerups.splice(i, 1);
+            } else if (p.y > H + 20) {
+              powerups.splice(i, 1);
+            }
+          }
+
+          // Level cleared
+          if (bricks.length === 0) {
+            level++;
+            score += 50;
+            SFX.win();
+            ctx.recordScore(score);
+            bricks = buildLevel(level);
+            powerups = [];
+            resetBallOnPaddle();
+            launched = true;
+            updateHud();
+          }
+
+          // Particles
+          for (let i = particles.length - 1; i >= 0; i--) {
+            const pt = particles[i];
+            pt.x += pt.vx * dt;
+            pt.y += pt.vy * dt;
+            pt.life -= dt;
+            if (pt.life <= 0) particles.splice(i, 1);
+          }
+        }
+
+        function draw() {
+          const t = getThemeColors();
+          g.fillStyle = t.isLight ? '#f1f5f9' : '#0f172a';
+          g.fillRect(0, 0, W, H);
+
+          // Bricks
+          for (const br of bricks) {
+            g.fillStyle = br.color;
+            g.beginPath();
+            g.roundRect(br.x, br.y, br.w, br.h, 6);
+            g.fill();
+            g.fillStyle = 'rgba(255,255,255,0.22)';
+            g.beginPath();
+            g.roundRect(br.x + 3, br.y + 3, br.w - 6, 5, 3);
+            g.fill();
+            if (br.hp > 1) {
+              g.strokeStyle = '#ffffff';
+              g.lineWidth = 2;
+              g.beginPath();
+              g.roundRect(br.x + 1, br.y + 1, br.w - 2, br.h - 2, 6);
+              g.stroke();
+            }
+          }
+
+          // Power-ups
+          for (const p of powerups) {
+            const color = p.type === 'wide' ? '#0ea5e9' : p.type === 'multi' ? '#f59e0b' : '#f43f5e';
+            const label = p.type === 'wide' ? '↔' : p.type === 'multi' ? '×3' : '❤';
+            g.fillStyle = color;
+            g.beginPath();
+            g.roundRect(p.x - 16, p.y - 10, 32, 20, 10);
+            g.fill();
+            g.fillStyle = '#ffffff';
+            g.font = 'bold 12px system-ui';
+            g.textAlign = 'center';
+            g.textBaseline = 'middle';
+            g.fillText(label, p.x, p.y + 1);
+          }
+
+          // Paddle
+          const pg = g.createLinearGradient(paddle.x, 0, paddle.x + paddle.w, 0);
+          pg.addColorStop(0, '#0ea5e9');
+          pg.addColorStop(1, '#10b981');
+          g.fillStyle = pg;
+          g.beginPath();
+          g.roundRect(paddle.x, paddle.y, paddle.w, paddle.h, 7);
+          g.fill();
+
+          // Balls
+          for (const b of balls) {
+            g.fillStyle = '#f59e0b';
+            g.beginPath();
+            g.arc(b.x, b.y, b.r, 0, Math.PI * 2);
+            g.fill();
+            g.fillStyle = '#fef08a';
+            g.beginPath();
+            g.arc(b.x - 2.5, b.y - 2.5, b.r * 0.42, 0, Math.PI * 2);
+            g.fill();
+          }
+
+          // Particles
+          for (const pt of particles) {
+            g.globalAlpha = Math.max(0, pt.life / 0.45);
+            g.fillStyle = pt.color;
+            g.beginPath();
+            g.arc(pt.x, pt.y, 3.2, 0, Math.PI * 2);
+            g.fill();
+          }
+          g.globalAlpha = 1;
+
+          if (running && !launched) {
+            g.fillStyle = t.isLight ? '#334155' : '#e2e8f0';
+            g.font = 'bold 15px system-ui';
+            g.textAlign = 'center';
+            g.fillText('اضغط أو اضرب Space لإطلاق الكرة', W / 2, H / 2 + 40);
+          }
+        }
+
+        function loop(now) {
+          const dt = Math.min(0.035, (now - lastTime) / 1000 || 0);
+          lastTime = now;
+          update(dt);
+          draw();
+          rafId = requestAnimationFrame(loop);
+        }
+
+        function moveToClientX(clientX) {
+          const rect = canvas.getBoundingClientRect();
+          const relX = ((clientX - rect.left) / rect.width) * W;
+          paddle.x = Math.max(8, Math.min(W - paddle.w - 8, relX - paddle.w / 2));
+        }
+
+        function onPointerMove(e) { moveToClientX(e.clientX); }
+        function onPointerDown(e) {
+          moveToClientX(e.clientX);
+          if (running && !launched) launched = true;
+        }
+        function onKeyDown(e) {
+          if (e.key === 'ArrowLeft' || e.key === 'a' || e.key === 'A') { keys.left = true; e.preventDefault(); }
+          if (e.key === 'ArrowRight' || e.key === 'd' || e.key === 'D') { keys.right = true; e.preventDefault(); }
+          if (e.key === ' ') {
+            e.preventDefault();
+            if (running && !launched) launched = true;
+          }
+        }
+        function onKeyUp(e) {
+          if (e.key === 'ArrowLeft' || e.key === 'a' || e.key === 'A') keys.left = false;
+          if (e.key === 'ArrowRight' || e.key === 'd' || e.key === 'D') keys.right = false;
+        }
+
+        canvas.addEventListener('pointermove', onPointerMove);
+        canvas.addEventListener('pointerdown', onPointerDown);
+        window.addEventListener('keydown', onKeyDown);
+        window.addEventListener('keyup', onKeyUp);
+        window.addEventListener('themechange', draw);
+
+        lastTime = performance.now();
+        startNewGame(false);
+        rafId = requestAnimationFrame(loop);
+
+        return {
+          restart: () => startNewGame(true),
+          cleanup: () => {
+            cancelAnimationFrame(rafId);
+            canvas.removeEventListener('pointermove', onPointerMove);
+            canvas.removeEventListener('pointerdown', onPointerDown);
+            window.removeEventListener('keydown', onKeyDown);
+            window.removeEventListener('keyup', onKeyUp);
+            window.removeEventListener('themechange', draw);
+          }
+        };
+      }
+
+      // ================================================================
+      // GAME 3: SMART TIC-TAC-TOE (إكس أو الذكية)
+      // ================================================================
+      function launchTicTacToe(mount, ctx) {
+        let mode = 'ai'; // 'ai' | 'pvp'
+        let diff = 'hard'; // 'easy' | 'med' | 'hard'
+        let board = Array(9).fill(null);
+        let turn = 'X';
+        let gameOver = false;
+        let aiTimer = null;
+        let scores = { X: 0, O: 0, D: 0 };
+
+        const WINS = [
+          [0,1,2],[3,4,5],[6,7,8],
+          [0,3,6],[1,4,7],[2,5,8],
+          [0,4,8],[2,4,6]
+        ];
+
+        mount.innerHTML = `
+          <div class="w-full max-w-md space-y-4">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <div class="inline-flex rounded-xl p-1 bg-[var(--background)] border border-[var(--border)]">
+                <button type="button" data-mode="ai" class="h-8 px-3 rounded-lg text-xs font-bold">ضد الذكاء</button>
+                <button type="button" data-mode="pvp" class="h-8 px-3 rounded-lg text-xs font-bold">لاعبان</button>
+              </div>
+              <select id="xo-diff" class="h-10 px-3 rounded-xl bg-[var(--background)] border border-[var(--border)] text-xs font-bold text-[var(--foreground)] focus:outline-none">
+                <option value="easy">سهل</option>
+                <option value="med">متوسط</option>
+                <option value="hard" selected>لا يُقهر</option>
+              </select>
+            </div>
+
+            <div class="grid grid-cols-3 gap-2 text-center text-xs">
+              <div class="rounded-xl p-2 bg-[var(--background)] border border-[var(--border)]">
+                <div class="text-sky-500 font-black">X أنت</div>
+                <div id="xo-sx" class="text-lg font-black tabular-nums">0</div>
+              </div>
+              <div class="rounded-xl p-2 bg-[var(--background)] border border-[var(--border)]">
+                <div class="text-[var(--muted-foreground)] font-bold">تعادل</div>
+                <div id="xo-sd" class="text-lg font-black tabular-nums">0</div>
+              </div>
+              <div class="rounded-xl p-2 bg-[var(--background)] border border-[var(--border)]">
+                <div id="xo-olabel" class="text-orange-500 font-black">O الكمبيوتر</div>
+                <div id="xo-so" class="text-lg font-black tabular-nums">0</div>
+              </div>
+            </div>
+
+            <div id="xo-status" class="text-center text-sm font-extrabold py-1">دورك (X)</div>
+
+            <div id="xo-grid" class="grid grid-cols-3 grid-rows-3 gap-2.5 sm:gap-3 aspect-square max-w-[340px] mx-auto w-full">
+              ${Array.from({ length: 9 }, (_, i) => `
+                <button type="button" data-cell="${i}" class="w-full h-full min-h-0 rounded-2xl bg-[var(--background)] border-2 border-[var(--border)] hover:border-[var(--primary)] flex items-center justify-center transition-colors focus:outline-none overflow-hidden" aria-label="خانة ${i + 1}"></button>
+              `).join('')}
+            </div>
+
+            <div class="flex justify-center pt-1">
+              <button id="xo-next-round" type="button" class="h-10 px-5 rounded-xl bg-[var(--primary)] text-[var(--primary-foreground)] font-bold text-sm hidden">جولة جديدة</button>
+            </div>
+          </div>
+        `;
+
+        const diffSel = mount.querySelector('#xo-diff');
+        const statusEl = mount.querySelector('#xo-status');
+        const nextBtn = mount.querySelector('#xo-next-round');
+        const cells = Array.from(mount.querySelectorAll('[data-cell]'));
+        const modeBtns = Array.from(mount.querySelectorAll('[data-mode]'));
+
+        function syncModeUI() {
+          modeBtns.forEach(b => {
+            const active = b.dataset.mode === mode;
+            b.className = `h-8 px-3 rounded-lg text-xs font-bold transition-colors ${active ? 'bg-[var(--primary)] text-[var(--primary-foreground)]' : 'text-[var(--muted-foreground)]'}`;
+          });
+          diffSel.classList.toggle('hidden', mode !== 'ai');
+          mount.querySelector('#xo-olabel').textContent = mode === 'ai' ? 'O الكمبيوتر' : 'O لاعب 2';
+        }
+
+        function checkWinner(b) {
+          for (const line of WINS) {
+            const [a, c, d] = line;
+            if (b[a] && b[a] === b[c] && b[a] === b[d]) return { winner: b[a], line };
+          }
+          if (b.every(Boolean)) return { winner: 'D', line: [] };
+          return null;
+        }
+
+        function minimax(b, isMax) {
+          const res = checkWinner(b);
+          if (res) {
+            if (res.winner === 'O') return 10;
+            if (res.winner === 'X') return -10;
+            return 0;
+          }
+          let best = isMax ? -Infinity : Infinity;
+          for (let i = 0; i < 9; i++) {
+            if (!b[i]) {
+              b[i] = isMax ? 'O' : 'X';
+              const val = minimax(b, !isMax);
+              b[i] = null;
+              best = isMax ? Math.max(best, val) : Math.min(best, val);
+            }
+          }
+          return best;
+        }
+
+        function pickAiMove() {
+          const empty = board.map((v, i) => v ? null : i).filter(v => v !== null);
+          if (diff === 'easy') return empty[Math.floor(Math.random() * empty.length)];
+          if (diff === 'med' && Math.random() < 0.45) return empty[Math.floor(Math.random() * empty.length)];
+
+          // Smart minimax with slight randomization among best moves
+          let bestScore = -Infinity;
+          let moves = [];
+          for (const i of empty) {
+            board[i] = 'O';
+            const sc = minimax(board, false);
+            board[i] = null;
+            if (sc > bestScore) { bestScore = sc; moves = [i]; }
+            else if (sc === bestScore) moves.push(i);
+          }
+          return moves[Math.floor(Math.random() * moves.length)];
+        }
+
+        function renderMark(mark) {
+          if (mark === 'X') {
+            return `<svg class="xo-mark w-12 h-12 sm:w-14 sm:h-14 text-sky-500" viewBox="0 0 60 60" fill="none" stroke="currentColor" stroke-width="8" stroke-linecap="round"><line x1="15" y1="15" x2="45" y2="45"/><line x1="45" y1="15" x2="15" y2="45"/></svg>`;
+          }
+          return `<svg class="xo-mark w-12 h-12 sm:w-14 sm:h-14 text-orange-500" viewBox="0 0 60 60" fill="none" stroke="currentColor" stroke-width="8"><circle cx="30" cy="30" r="16"/></svg>`;
+        }
+
+        function play(i) {
+          if (gameOver || board[i]) return;
+          board[i] = turn;
+          cells[i].innerHTML = renderMark(turn);
+          SFX.flip();
+
+          const res = checkWinner(board);
+          if (res) {
+            gameOver = true;
+            nextBtn.classList.remove('hidden');
+            if (res.winner === 'D') {
+              scores.D++;
+              statusEl.textContent = 'تعادل! جولة قوية';
+              SFX.wrong();
+            } else {
+              scores[res.winner]++;
+              res.line.forEach(idx => cells[idx].classList.add('border-amber-400', 'bg-amber-400/15'));
+              if (res.winner === 'X') {
+                statusEl.textContent = mode === 'ai' ? 'مبروك! فزت على الكمبيوتر!' : 'فاز اللاعب X!';
+                SFX.win();
+                const isNew = ctx.recordScore(scores.X);
+                ctx.setHud({ score: scores.X, best: isNew ? scores.X : ctx.getBest() });
+              } else {
+                statusEl.textContent = mode === 'ai' ? 'فاز الكمبيوتر! حاول مجدداً' : 'فاز اللاعب O!';
+                SFX.over();
+              }
+            }
+            mount.querySelector('#xo-sx').textContent = scores.X;
+            mount.querySelector('#xo-so').textContent = scores.O;
+            mount.querySelector('#xo-sd').textContent = scores.D;
+            return;
+          }
+
+          turn = turn === 'X' ? 'O' : 'X';
+          statusEl.textContent = mode === 'ai'
+            ? (turn === 'X' ? 'دورك (X)' : 'الكمبيوتر يفكّر...')
+            : `دور اللاعب (${turn})`;
+
+          if (mode === 'ai' && turn === 'O') {
+            aiTimer = setTimeout(() => {
+              const mv = pickAiMove();
+              if (mv !== undefined) play(mv);
+            }, 340);
+          }
+        }
+
+        function newRound(resetScores = false) {
+          clearTimeout(aiTimer);
+          board = Array(9).fill(null);
+          turn = 'X';
+          gameOver = false;
+          nextBtn.classList.add('hidden');
+          cells.forEach(c => {
+            c.innerHTML = '';
+            c.classList.remove('border-amber-400', 'bg-amber-400/15');
+          });
+          if (resetScores) {
+            scores = { X: 0, O: 0, D: 0 };
+            mount.querySelector('#xo-sx').textContent = '0';
+            mount.querySelector('#xo-so').textContent = '0';
+            mount.querySelector('#xo-sd').textContent = '0';
+          }
+          ctx.setHud({ score: scores.X, best: ctx.getBest() });
+          statusEl.textContent = mode === 'ai' ? 'دورك (X)' : 'دور اللاعب (X)';
+        }
+
+        cells.forEach(c => {
+          c.addEventListener('click', () => {
+            if (mode === 'ai' && turn === 'O') return;
+            play(Number(c.dataset.cell));
+          });
+        });
+
+        modeBtns.forEach(b => {
+          b.addEventListener('click', () => {
+            SFX.click();
+            mode = b.dataset.mode;
+            syncModeUI();
+            newRound(true);
+          });
+        });
+
+        diffSel.addEventListener('change', () => {
+          diff = diffSel.value;
+          newRound(false);
+        });
+
+        nextBtn.addEventListener('click', () => {
+          SFX.click();
+          newRound(false);
+        });
+
+        syncModeUI();
+        ctx.setHud({ score: 0, best: ctx.getBest() });
+
+        return {
+          restart: () => newRound(false),
+          cleanup: () => clearTimeout(aiTimer),
+        };
+      }
+
+      // ================================================================
+      // GAME 4: MEMORY MATCH (ذاكرة الصور)
+      // ================================================================
+      function launchMemory(mount, ctx) {
+        const ICONS = [
+          { color: '#f59e0b', svg: '<path d="M12 2l2.9 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l7.1-1.01L12 2z" fill="currentColor"/>' },
+          { color: '#f43f5e', svg: '<path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z" fill="currentColor"/>' },
+          { color: '#0ea5e9', svg: '<polygon points="12,2 21,9 17,21 7,21 3,9" fill="currentColor"/>' },
+          { color: '#10b981', svg: '<path d="M17 8C8 10 5.9 16.17 3.82 21.34l1.89.66.95-2.3c.48.17.98.3 1.34.3C19 20 22 3 22 3c-1 2-8 2.25-13 3.25S2 11.5 2 13.5s1.75 3.75 1.75 3.75C7 8 17 8 17 8z" fill="currentColor"/>' },
+          { color: '#f97316', svg: '<circle cx="12" cy="12" r="5" fill="currentColor"/><g stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="12" y1="2" x2="12" y2="5"/><line x1="12" y1="19" x2="12" y2="22"/><line x1="2" y1="12" x2="5" y2="12"/><line x1="19" y1="12" x2="22" y2="12"/><line x1="4.9" y1="4.9" x2="7" y2="7"/><line x1="17" y1="17" x2="19.1" y2="19.1"/><line x1="4.9" y1="19.1" x2="7" y2="17"/><line x1="17" y1="7" x2="19.1" y2="4.9"/></g>' },
+          { color: '#6366f1', svg: '<path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z" fill="currentColor"/>' },
+          { color: '#14b8a6', svg: '<path d="M12 2L4 9l8 13 8-13-8-7zm0 3.2L16.5 9 12 16.5 7.5 9 12 5.2z" fill="currentColor"/>' },
+          { color: '#ec4899', svg: '<path d="M9 18V5l12-2v13" fill="none" stroke="currentColor" stroke-width="2.2"/><circle cx="6" cy="18" r="3" fill="currentColor"/><circle cx="18" cy="16" r="3" fill="currentColor"/>' },
+          { color: '#eab308', svg: '<polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2" fill="currentColor"/>' },
+          { color: '#3b82f6', svg: '<path d="M12 2a10 10 0 1 0 10 10A10 10 0 0 0 12 2zm0 4a3 3 0 1 1-3 3 3 3 0 0 1 3-3zm0 13.2a7.2 7.2 0 0 1-6-3.22c.03-1.99 4-3.08 6-3.08s5.97 1.09 6 3.08a7.2 7.2 0 0 1-6 3.22z" fill="currentColor"/>' },
+          { color: '#84cc16', svg: '<circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="2.5"/><path d="M8 14s1.5 2 4 2 4-2 4-2" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><circle cx="9" cy="10" r="1.4" fill="currentColor"/><circle cx="15" cy="10" r="1.4" fill="currentColor"/>' },
+          { color: '#ef4444', svg: '<path d="M12 2c2 4 5 6 5 11a5 5 0 0 1-10 0c0-2 1-3.5 2-5 .5 2 2 2.5 2 2.5C11 7 12 4 12 2z" fill="currentColor"/>' },
+        ];
+
+        let sizeKey = '4x4'; // '4x3' | '4x4' | '6x4'
+        let flipped = [];
+        let matched = 0;
+        let moves = 0;
+        let score = 0;
+        let combo = 0;
+        let seconds = 0;
+        let timer = null;
+        let lock = false;
+        let pairs = 8;
+
+        mount.innerHTML = `
+          <div class="w-full max-w-xl space-y-4">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <div class="inline-flex rounded-xl p-1 bg-[var(--background)] border border-[var(--border)]">
+                <button type="button" data-size="4x3" class="h-8 px-3 rounded-lg text-xs font-bold">سهل (12)</button>
+                <button type="button" data-size="4x4" class="h-8 px-3 rounded-lg text-xs font-bold">متوسط (16)</button>
+                <button type="button" data-size="6x4" class="h-8 px-3 rounded-lg text-xs font-bold">صعب (24)</button>
+              </div>
+              <div class="flex items-center gap-3 text-xs font-bold tabular-nums text-[var(--muted-foreground)]">
+                <span>الحركات: <strong id="mem-moves" class="text-[var(--foreground)]">0</strong></span>
+                <span>الوقت: <strong id="mem-time" class="text-[var(--foreground)]">00:00</strong></span>
+              </div>
+            </div>
+            <div id="mem-grid" class="grid gap-2.5 sm:gap-3 w-full"></div>
+            <div id="mem-win" class="hidden text-center p-4 rounded-xl bg-emerald-500/10 border border-emerald-500/30 space-y-2">
+              <div class="font-black text-base text-emerald-500">ممتاز! أنهيت اللوحة بالكامل</div>
+              <div id="mem-win-msg" class="text-xs text-[var(--muted-foreground)]"></div>
+              <button id="mem-again" type="button" class="h-9 px-4 rounded-xl bg-emerald-500 text-white font-bold text-xs">العب مجدداً</button>
+            </div>
+          </div>
+        `;
+
+        const grid = mount.querySelector('#mem-grid');
+        const sizeBtns = Array.from(mount.querySelectorAll('[data-size]'));
+        const winBox = mount.querySelector('#mem-win');
+
+        function fmtTime(s) {
+          return `${String(Math.floor(s / 60)).padStart(2, '0')}:${String(s % 60).padStart(2, '0')}`;
+        }
+
+        function startTimer() {
+          if (timer) return;
+          timer = setInterval(() => {
+            seconds++;
+            mount.querySelector('#mem-time').textContent = fmtTime(seconds);
+          }, 1000);
+        }
+
+        function setup() {
+          clearInterval(timer);
+          timer = null;
+          seconds = 0;
+          moves = 0;
+          matched = 0;
+          score = 0;
+          combo = 0;
+          flipped = [];
+          lock = false;
+          winBox.classList.add('hidden');
+          mount.querySelector('#mem-moves').textContent = '0';
+          mount.querySelector('#mem-time').textContent = '00:00';
+
+          sizeBtns.forEach(b => {
+            const active = b.dataset.size === sizeKey;
+            b.className = `h-8 px-3 rounded-lg text-xs font-bold transition-colors ${active ? 'bg-[var(--primary)] text-[var(--primary-foreground)]' : 'text-[var(--muted-foreground)]'}`;
+          });
+
+          pairs = sizeKey === '4x3' ? 6 : sizeKey === '4x4' ? 8 : 12;
+          const colsClass = sizeKey === '6x4' ? 'grid-cols-4 sm:grid-cols-6' : 'grid-cols-3 sm:grid-cols-4';
+          grid.className = `grid gap-2.5 sm:gap-3 w-full ${colsClass}`;
+
+          const deck = [...ICONS.slice(0, pairs), ...ICONS.slice(0, pairs)]
+            .map((ic, idx) => ({ ...ic, key: idx % pairs }))
+            .sort(() => Math.random() - 0.5);
+
+          grid.innerHTML = deck.map((card, i) => `
+            <div class="mem-card aspect-square" data-idx="${i}" data-key="${card.key}">
+              <div class="mem-card-inner">
+                <div class="mem-face mem-front">
+                  <svg class="w-6 h-6 opacity-75" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+                    <path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3" stroke-linecap="round"/>
+                    <line x1="12" y1="17" x2="12.01" y2="17" stroke-linecap="round"/>
+                  </svg>
+                </div>
+                <div class="mem-face mem-back" style="color:${card.color}">
+                  <svg class="w-8 h-8 sm:w-10 sm:h-10" viewBox="0 0 24 24">${card.svg}</svg>
+                </div>
+              </div>
+            </div>
+          `).join('');
+
+          grid.querySelectorAll('.mem-card').forEach(el => {
+            el.addEventListener('click', () => onFlip(el));
+          });
+
+          ctx.setHud({ score: 0, best: ctx.getBest(), extra: `${matched}/${pairs} زوج` });
+        }
+
+        function onFlip(el) {
+          if (lock || el.classList.contains('flipped') || el.classList.contains('matched')) return;
+          startTimer();
+          SFX.flip();
+          el.classList.add('flipped');
+          flipped.push(el);
+
+          if (flipped.length === 2) {
+            moves++;
+            mount.querySelector('#mem-moves').textContent = moves;
+            const [a, b] = flipped;
+            if (a.dataset.key === b.dataset.key) {
+              matched++;
+              combo++;
+              score += 50 + (combo - 1) * 20;
+              a.classList.add('matched');
+              b.classList.add('matched');
+              flipped = [];
+              SFX.match();
+              ctx.setHud({ score, best: Math.max(score, ctx.getBest()), extra: `${matched}/${pairs} زوج` });
+
+              if (matched === pairs) {
+                clearInterval(timer);
+                const bonus = Math.max(0, 200 - seconds * 2 - moves * 3);
+                score += bonus;
+                const isNew = ctx.recordScore(score);
+                ctx.setHud({ score, best: isNew ? score : ctx.getBest(), extra: 'مكتمل!' });
+                SFX.win();
+                mount.querySelector('#mem-win-msg').textContent = `الوقت ${fmtTime(seconds)} • الحركات ${moves} • مكافأة السرعة +${bonus} • المجموع ${score}`;
+                winBox.classList.remove('hidden');
+              }
+            } else {
+              combo = 0;
+              lock = true;
+              setTimeout(() => {
+                SFX.wrong();
+                a.classList.remove('flipped');
+                b.classList.remove('flipped');
+                flipped = [];
+                lock = false;
+              }, 680);
+            }
+          }
+        }
+
+        sizeBtns.forEach(b => b.addEventListener('click', () => {
+          SFX.click();
+          sizeKey = b.dataset.size;
+          setup();
+        }));
+        mount.querySelector('#mem-again').addEventListener('click', () => {
+          SFX.click();
+          setup();
+        });
+
+        setup();
+
+        return {
+          restart: setup,
+          cleanup: () => clearInterval(timer),
+        };
+      }
+
+      // ================================================================
+      // GAME 5: 2048 PUZZLE (2048)
+      // ================================================================
+      function launch2048(mount, ctx) {
+        const COLORS = {
+          2: ['#fef3c7', '#78350f'],
+          4: ['#fde68a', '#78350f'],
+          8: ['#fdba74', '#7c2d12'],
+          16: ['#fb923c', '#ffffff'],
+          32: ['#f97316', '#ffffff'],
+          64: ['#ea580c', '#ffffff'],
+          128: ['#eab308', '#422006'],
+          256: ['#ca8a04', '#ffffff'],
+          512: ['#0d9488', '#ffffff'],
+          1024: ['#0284c7', '#ffffff'],
+          2048: ['#facc15', '#422006'],
+        };
+
+        let grid, score, prevState, won, keepPlaying, touchStart;
+
+        mount.innerHTML = `
+          <div class="w-full max-w-[380px] space-y-3">
+            <div class="flex items-center justify-between gap-2">
+              <button id="p2048-undo" type="button" class="h-9 px-3.5 rounded-xl bg-[var(--background)] border border-[var(--border)] text-xs font-bold hover:border-[var(--primary)] disabled:opacity-40" disabled>تراجع خطوة</button>
+              <span class="text-xs text-[var(--muted-foreground)] font-medium">اسحب أو استخدم الأسهم</span>
+            </div>
+            <div id="p2048-wrap" class="relative w-full aspect-square rounded-2xl p-2.5 sm:p-3 bg-[var(--background)] border border-[var(--border)] game-canvas" dir="ltr">
+              <div id="p2048-board" class="grid grid-cols-4 grid-rows-4 gap-2.5 w-full h-full"></div>
+            </div>
+            <!-- Mobile arrow bar -->
+            <div class="grid grid-cols-4 gap-2 sm:hidden" dir="ltr">
+              <button type="button" data-mv="left" class="h-11 rounded-xl bg-[var(--background)] border border-[var(--border)] font-black text-lg active:scale-95">←</button>
+              <button type="button" data-mv="down" class="h-11 rounded-xl bg-[var(--background)] border border-[var(--border)] font-black text-lg active:scale-95">↓</button>
+              <button type="button" data-mv="up" class="h-11 rounded-xl bg-[var(--background)] border border-[var(--border)] font-black text-lg active:scale-95">↑</button>
+              <button type="button" data-mv="right" class="h-11 rounded-xl bg-[var(--background)] border border-[var(--border)] font-black text-lg active:scale-95">→</button>
+            </div>
+          </div>
+        `;
+
+        const wrap = mount.querySelector('#p2048-wrap');
+        const boardEl = mount.querySelector('#p2048-board');
+        const undoBtn = mount.querySelector('#p2048-undo');
+
+        function addRandom() {
+          const empty = [];
+          for (let r = 0; r < 4; r++) {
+            for (let c = 0; c < 4; c++) {
+              if (!grid[r][c]) empty.push([r, c]);
+            }
+          }
+          if (!empty.length) return;
+          const [r, c] = empty[Math.floor(Math.random() * empty.length)];
+          grid[r][c] = Math.random() < 0.9 ? 2 : 4;
+          return `${r},${c}`;
+        }
+
+        function slideRowLeft(row) {
+          const arr = row.filter(Boolean);
+          let gained = 0;
+          for (let i = 0; i < arr.length - 1; i++) {
+            if (arr[i] === arr[i + 1]) {
+              arr[i] *= 2;
+              gained += arr[i];
+              arr.splice(i + 1, 1);
+            }
+          }
+          while (arr.length < 4) arr.push(0);
+          return { arr, gained };
+        }
+
+        function hasMoves() {
+          for (let r = 0; r < 4; r++) {
+            for (let c = 0; c < 4; c++) {
+              if (!grid[r][c]) return true;
+              if (c < 3 && grid[r][c] === grid[r][c + 1]) return true;
+              if (r < 3 && grid[r][c] === grid[r + 1][c]) return true;
+            }
+          }
+          return false;
+        }
+
+        function move(dir) {
+          const snap = grid.map(r => [...r]);
+          const prevScore = score;
+          let changed = false;
+          let totalGained = 0;
+
+          if (dir === 'left' || dir === 'right') {
+            for (let r = 0; r < 4; r++) {
+              const input = dir === 'left' ? grid[r] : [...grid[r]].reverse();
+              const { arr, gained } = slideRowLeft(input);
+              const out = dir === 'left' ? arr : arr.reverse();
+              if (out.some((v, i) => v !== grid[r][i])) changed = true;
+              grid[r] = out;
+              totalGained += gained;
+            }
+          } else {
+            for (let c = 0; c < 4; c++) {
+              const col = [grid[0][c], grid[1][c], grid[2][c], grid[3][c]];
+              const input = dir === 'up' ? col : [...col].reverse();
+              const { arr, gained } = slideRowLeft(input);
+              const out = dir === 'up' ? arr : arr.reverse();
+              for (let r = 0; r < 4; r++) {
+                if (grid[r][c] !== out[r]) changed = true;
+                grid[r][c] = out[r];
+              }
+              totalGained += gained;
+            }
+          }
+
+          if (!changed) return;
+
+          prevState = { grid: snap, score: prevScore };
+          undoBtn.disabled = false;
+          score += totalGained;
+          if (totalGained > 0) SFX.point(); else SFX.flip();
+          const newCell = addRandom();
+          const isNew = ctx.recordScore(score);
+          ctx.setHud({ score, best: isNew ? score : ctx.getBest() });
+          render(newCell);
+
+          if (!won && !keepPlaying && grid.flat().includes(2048)) {
+            won = true;
+            SFX.win();
+            createCanvasOverlay(wrap, {
+              title: 'مبروك! وصلت إلى 2048',
+              subtitle: `إنجاز رائع! مجموع نقاطك الحالي ${score}. يمكنك مواصلة اللعب لرقم أعلى.`,
+              buttonText: 'واصل اللعب',
+              onAction: () => { keepPlaying = true; },
+            });
+          } else if (!hasMoves()) {
+            SFX.over();
+            createCanvasOverlay(wrap, {
+              title: 'لا توجد حركات متاحة',
+              subtitle: `جمعت ${score} نقطة. جرّب التخطيط لدمج الأرقام الأكبر!`,
+              buttonText: 'لعبة جديدة',
+              onAction: reset,
+            });
+          }
+        }
+
+        function render(newCell = null) {
+          boardEl.innerHTML = '';
+          for (let r = 0; r < 4; r++) {
+            for (let c = 0; c < 4; c++) {
+              const v = grid[r][c];
+              const tile = document.createElement('div');
+              if (!v) {
+                tile.className = 'rounded-xl bg-[var(--card)] border border-[var(--border)]/60';
+              } else {
+                const [bg, fg] = COLORS[v] || ['#0f172a', '#facc15'];
+                const fs = v >= 1024 ? 'text-xl sm:text-2xl' : v >= 128 ? 'text-2xl sm:text-3xl' : 'text-3xl';
+                tile.className = `rounded-xl flex items-center justify-center font-black tabular-nums shadow-sm ${fs} ${newCell === `${r},${c}` ? 'tile-pop' : ''}`;
+                tile.style.backgroundColor = bg;
+                tile.style.color = fg;
+                tile.textContent = v;
+              }
+              boardEl.appendChild(tile);
+            }
+          }
+        }
+
+        function reset() {
+          const old = wrap.querySelector('.game-overlay');
+          if (old) old.remove();
+          grid = Array.from({ length: 4 }, () => [0, 0, 0, 0]);
+          score = 0;
+          prevState = null;
+          won = false;
+          keepPlaying = false;
+          undoBtn.disabled = true;
+          addRandom();
+          addRandom();
+          ctx.setHud({ score: 0, best: ctx.getBest() });
+          render();
+        }
+
+        function onKey(e) {
+          const map = { ArrowLeft: 'left', ArrowRight: 'right', ArrowUp: 'up', ArrowDown: 'down' };
+          if (map[e.key]) {
+            e.preventDefault();
+            move(map[e.key]);
+          }
+        }
+
+        function onTouchStart(e) {
+          touchStart = { x: e.touches[0].clientX, y: e.touches[0].clientY };
+        }
+        function onTouchEnd(e) {
+          if (!touchStart) return;
+          const dx = e.changedTouches[0].clientX - touchStart.x;
+          const dy = e.changedTouches[0].clientY - touchStart.y;
+          touchStart = null;
+          if (Math.hypot(dx, dy) < 26) return;
+          if (Math.abs(dx) > Math.abs(dy)) move(dx > 0 ? 'right' : 'left');
+          else move(dy > 0 ? 'down' : 'up');
+        }
+
+        undoBtn.addEventListener('click', () => {
+          if (!prevState) return;
+          SFX.click();
+          grid = prevState.grid;
+          score = prevState.score;
+          prevState = null;
+          undoBtn.disabled = true;
+          ctx.setHud({ score, best: ctx.getBest() });
+          render();
+        });
+
+        mount.querySelectorAll('[data-mv]').forEach(btn => {
+          btn.addEventListener('click', () => move(btn.dataset.mv));
+        });
+
+        window.addEventListener('keydown', onKey);
+        wrap.addEventListener('touchstart', onTouchStart, { passive: true });
+        wrap.addEventListener('touchend', onTouchEnd);
+
+        reset();
+
+        return {
+          restart: reset,
+          cleanup: () => {
+            window.removeEventListener('keydown', onKey);
+            wrap.removeEventListener('touchstart', onTouchStart);
+            wrap.removeEventListener('touchend', onTouchEnd);
+          }
+        };
+      }
+
+      // ================================================================
+      // GAME 6: METEOR DODGER (صيد النيازك)
+      // ================================================================
+      function launchMeteor(mount, ctx) {
+        const W = 520;
+        const H = 440;
+
+        mount.innerHTML = `
+          <div id="met-wrap" class="relative w-full max-w-[540px] aspect-[52/44] rounded-xl overflow-hidden border border-[var(--border)] shadow-inner">
+            <canvas id="met-canvas" width="${W}" height="${H}" class="game-canvas w-full h-full"></canvas>
+          </div>
+        `;
+
+        const wrap = mount.querySelector('#met-wrap');
+        const canvas = mount.querySelector('#met-canvas');
+        const g = canvas.getContext('2d');
+
+        const stars = Array.from({ length: 48 }, () => ({
+          x: Math.random() * W,
+          y: Math.random() * H,
+          r: 0.8 + Math.random() * 1.8,
+          sp: 25 + Math.random() * 65,
+        }));
+
+        let player, meteors, items, particles, score, elapsed, spawnTimer, itemTimer, running, rafId, lastTime;
+        let keys = { left: false, right: false };
+        let targetX = null;
+
+        function reset(autoStart = false) {
+          const old = wrap.querySelector('.game-overlay');
+          if (old) old.remove();
+          player = { x: W / 2, y: H - 56, r: 17, shield: false };
+          meteors = [];
+          items = [];
+          particles = [];
+          score = 0;
+          elapsed = 0;
+          spawnTimer = 0;
+          itemTimer = 1.6;
+          targetX = null;
+          running = autoStart;
+          ctx.setHud({ score: 0, best: ctx.getBest(), extra: 'الدرع: غير مفعّل' });
+          if (!autoStart) {
+            createCanvasOverlay(wrap, {
+              title: 'صيد النيازك',
+              subtitle: 'تجنّب النيازك الصخرية والتقط بلورات الطاقة الزرقاء (+15) وكرات الدرع لحمايتك من ضربة واحدة!',
+              buttonText: 'انطلق!',
+              onAction: () => {
+                running = true;
+                lastTime = performance.now();
+              }
+            });
+          } else {
+            lastTime = performance.now();
+          }
+        }
+
+        function burst(x, y, color, count = 14) {
+          for (let i = 0; i < count; i++) {
+            const a = Math.random() * Math.PI * 2;
+            const s = 60 + Math.random() * 170;
+            particles.push({ x, y, vx: Math.cos(a) * s, vy: Math.sin(a) * s, life: 0.5, color });
+          }
+        }
+
+        function spawnMeteor() {
+          const r = 16 + Math.random() * 18;
+          const speed = 150 + Math.min(260, elapsed * 5.2) + Math.random() * 60;
+          const pts = Array.from({ length: 7 }, (_, i) => {
+            const a = (Math.PI * 2 * i) / 7;
+            const d = r * (0.76 + Math.random() * 0.28);
+            return [Math.cos(a) * d, Math.sin(a) * d];
+          });
+          meteors.push({
+            x: r + Math.random() * (W - r * 2),
+            y: -r - 10,
+            r,
+            vy: speed,
+            vx: (Math.random() - 0.5) * 40,
+            rot: Math.random() * Math.PI,
+            vrot: (Math.random() - 0.5) * 3,
+            pts,
+          });
+        }
+
+        function update(dt) {
+          // Animate stars always
+          for (const s of stars) {
+            s.y += s.sp * dt * (running ? 1.4 : 0.45);
+            if (s.y > H) { s.y = -2; s.x = Math.random() * W; }
+          }
+
+          if (!running) return;
+          elapsed += dt;
+          score += dt * 4;
+
+          const pSpeed = 380;
+          if (keys.left) { player.x -= pSpeed * dt; targetX = null; }
+          if (keys.right) { player.x += pSpeed * dt; targetX = null; }
+          if (targetX !== null) {
+            player.x += (targetX - player.x) * Math.min(1, dt * 14);
+          }
+          player.x = Math.max(24, Math.min(W - 24, player.x));
+
+          // Spawn meteors faster over time
+          const interval = Math.max(0.32, 0.92 - elapsed * 0.015);
+          spawnTimer -= dt;
+          if (spawnTimer <= 0) {
+            spawnTimer = interval;
+            spawnMeteor();
+          }
+
+          // Spawn crystal or shield
+          itemTimer -= dt;
+          if (itemTimer <= 0) {
+            itemTimer = 2.6 + Math.random() * 1.8;
+            const isShield = !player.shield && Math.random() < 0.25;
+            items.push({
+              x: 28 + Math.random() * (W - 56),
+              y: -20,
+              vy: 145 + Math.random() * 40,
+              type: isShield ? 'shield' : 'crystal',
+            });
+          }
+
+          // Meteors
+          for (let i = meteors.length - 1; i >= 0; i--) {
+            const m = meteors[i];
+            m.x += m.vx * dt;
+            m.y += m.vy * dt;
+            m.rot += m.vrot * dt;
+            const dist = Math.hypot(m.x - player.x, m.y - player.y);
+            if (dist < m.r + player.r - 6) {
+              if (player.shield) {
+                player.shield = false;
+                burst(m.x, m.y, '#38bdf8', 18);
+                meteors.splice(i, 1);
+                SFX.shield();
+                continue;
+              } else {
+                running = false;
+                const finalScore = Math.floor(score);
+                burst(player.x, player.y, '#fb923c', 26);
+                SFX.over();
+                const isNew = ctx.recordScore(finalScore);
+                ctx.setHud({ score: finalScore, best: isNew ? finalScore : ctx.getBest(), extra: 'انتهت' });
+                createCanvasOverlay(wrap, {
+                  title: isNew && finalScore > 0 ? 'رقم قياسي جديد!' : 'اصطدمت بالنيزك!',
+                  subtitle: `نجوت لمدة ${Math.floor(elapsed)} ثانية وجمعت ${finalScore} نقطة.`,
+                  buttonText: 'انطلق مجدداً',
+                  onAction: () => reset(true),
+                });
+                return;
+              }
+            }
+            if (m.y - m.r > H + 20) meteors.splice(i, 1);
+          }
+
+          // Items
+          for (let i = items.length - 1; i >= 0; i--) {
+            const it = items[i];
+            it.y += it.vy * dt;
+            if (Math.hypot(it.x - player.x, it.y - player.y) < 30) {
+              if (it.type === 'shield') {
+                player.shield = true;
+                SFX.shield();
+                burst(it.x, it.y, '#34d399', 14);
+              } else {
+                score += 15;
+                SFX.point();
+                burst(it.x, it.y, '#38bdf8', 12);
+              }
+              items.splice(i, 1);
+            } else if (it.y > H + 20) {
+              items.splice(i, 1);
+            }
+          }
+
+          for (let i = particles.length - 1; i >= 0; i--) {
+            const pt = particles[i];
+            pt.x += pt.vx * dt;
+            pt.y += pt.vy * dt;
+            pt.life -= dt;
+            if (pt.life <= 0) particles.splice(i, 1);
+          }
+
+          const sInt = Math.floor(score);
+          const isNew = ctx.recordScore(sInt);
+          ctx.setHud({
+            score: sInt,
+            best: isNew ? sInt : ctx.getBest(),
+            extra: player.shield ? 'الدرع: مفعّل ✓' : `الوقت: ${Math.floor(elapsed)}ث`,
+          });
+        }
+
+        function draw() {
+          const bg = g.createLinearGradient(0, 0, 0, H);
+          bg.addColorStop(0, '#020617');
+          bg.addColorStop(1, '#0f172a');
+          g.fillStyle = bg;
+          g.fillRect(0, 0, W, H);
+
+          // Stars
+          g.fillStyle = '#e2e8f0';
+          for (const s of stars) {
+            g.globalAlpha = 0.35 + (s.r / 2.6) * 0.65;
+            g.beginPath();
+            g.arc(s.x, s.y, s.r, 0, Math.PI * 2);
+            g.fill();
+          }
+          g.globalAlpha = 1;
+
+          // Items
+          for (const it of items) {
+            g.save();
+            g.translate(it.x, it.y);
+            if (it.type === 'shield') {
+              g.fillStyle = 'rgba(52, 211, 153, 0.25)';
+              g.beginPath();
+              g.arc(0, 0, 17, 0, Math.PI * 2);
+              g.fill();
+              g.strokeStyle = '#34d399';
+              g.lineWidth = 2.5;
+              g.beginPath();
+              g.arc(0, 0, 11, 0, Math.PI * 2);
+              g.stroke();
+            } else {
+              g.fillStyle = 'rgba(56, 189, 248, 0.25)';
+              g.beginPath();
+              g.arc(0, 0, 16, 0, Math.PI * 2);
+              g.fill();
+              g.fillStyle = '#38bdf8';
+              g.beginPath();
+              g.moveTo(0, -13);
+              g.lineTo(9, 0);
+              g.lineTo(0, 13);
+              g.lineTo(-9, 0);
+              g.closePath();
+              g.fill();
+            }
+            g.restore();
+          }
+
+          // Meteors
+          for (const m of meteors) {
+            g.save();
+            g.translate(m.x, m.y);
+            g.rotate(m.rot);
+            g.fillStyle = '#78716c';
+            g.strokeStyle = '#d6d3d1';
+            g.lineWidth = 1.5;
+            g.beginPath();
+            m.pts.forEach(([px, py], i) => {
+              if (i === 0) g.moveTo(px, py);
+              else g.lineTo(px, py);
+            });
+            g.closePath();
+            g.fill();
+            g.stroke();
+            g.fillStyle = '#57534e';
+            g.beginPath();
+            g.arc(-m.r * 0.22, -m.r * 0.15, m.r * 0.22, 0, Math.PI * 2);
+            g.fill();
+            g.restore();
+          }
+
+          // Player Ship
+          g.save();
+          g.translate(player.x, player.y);
+          if (player.shield) {
+            g.strokeStyle = '#34d399';
+            g.fillStyle = 'rgba(52, 211, 153, 0.16)';
+            g.lineWidth = 2.5;
+            g.beginPath();
+            g.arc(0, 0, 29, 0, Math.PI * 2);
+            g.fill();
+            g.stroke();
+          }
+          // Thruster
+          g.fillStyle = '#fb923c';
+          g.beginPath();
+          g.moveTo(-6, 15);
+          g.lineTo(0, 25 + Math.random() * 7);
+          g.lineTo(6, 15);
+          g.closePath();
+          g.fill();
+          // Hull
+          g.fillStyle = '#f8fafc';
+          g.strokeStyle = '#38bdf8';
+          g.lineWidth = 2;
+          g.beginPath();
+          g.moveTo(0, -21);
+          g.lineTo(18, 16);
+          g.lineTo(5, 11);
+          g.lineTo(0, 17);
+          g.lineTo(-5, 11);
+          g.lineTo(-18, 16);
+          g.closePath();
+          g.fill();
+          g.stroke();
+          g.fillStyle = '#0ea5e9';
+          g.beginPath();
+          g.ellipse(0, -1, 4.5, 8, 0, 0, Math.PI * 2);
+          g.fill();
+          g.restore();
+
+          // Particles
+          for (const pt of particles) {
+            g.globalAlpha = Math.max(0, pt.life / 0.5);
+            g.fillStyle = pt.color;
+            g.beginPath();
+            g.arc(pt.x, pt.y, 3.2, 0, Math.PI * 2);
+            g.fill();
+          }
+          g.globalAlpha = 1;
+        }
+
+        function loop(now) {
+          const dt = Math.min(0.035, (now - lastTime) / 1000 || 0);
+          lastTime = now;
+          update(dt);
+          draw();
+          rafId = requestAnimationFrame(loop);
+        }
+
+        function onPointer(e) {
+          const rect = canvas.getBoundingClientRect();
+          targetX = ((e.clientX - rect.left) / rect.width) * W;
+        }
+        function onKeyDown(e) {
+          if (e.key === 'ArrowLeft' || e.key === 'a' || e.key === 'A') { keys.left = true; e.preventDefault(); }
+          if (e.key === 'ArrowRight' || e.key === 'd' || e.key === 'D') { keys.right = true; e.preventDefault(); }
+        }
+        function onKeyUp(e) {
+          if (e.key === 'ArrowLeft' || e.key === 'a' || e.key === 'A') keys.left = false;
+          if (e.key === 'ArrowRight' || e.key === 'd' || e.key === 'D') keys.right = false;
+        }
+
+        canvas.addEventListener('pointermove', onPointer);
+        canvas.addEventListener('pointerdown', onPointer);
+        window.addEventListener('keydown', onKeyDown);
+        window.addEventListener('keyup', onKeyUp);
+
+        lastTime = performance.now();
+        reset(false);
+        rafId = requestAnimationFrame(loop);
+
+        return {
+          restart: () => reset(true),
+          cleanup: () => {
+            cancelAnimationFrame(rafId);
+            canvas.removeEventListener('pointermove', onPointer);
+            canvas.removeEventListener('pointerdown', onPointer);
+            window.removeEventListener('keydown', onKeyDown);
+            window.removeEventListener('keyup', onKeyUp);
+          }
+        };
+      }
+
+      // ================================================================
+      // Wire Global Events
+      // ================================================================
+      document.getElementById('brand-home-btn').addEventListener('click', () => {
+        SFX.click();
+        if (activeGameId) showPortal();
+        else window.scrollTo({ top: 0, behavior: 'smooth' });
+      });
+
+      document.getElementById('back-to-portal-btn').addEventListener('click', () => {
+        SFX.click();
+        showPortal();
+      });
+
+      document.getElementById('stage-restart-btn').addEventListener('click', () => {
+        SFX.click();
+        if (typeof activeGameRestart === 'function') activeGameRestart();
+      });
+
+      document.getElementById('hero-play-btn').addEventListener('click', () => {
+        SFX.click();
+        openGame('brick');
+      });
+
+      document.getElementById('hero-browse-btn').addEventListener('click', () => {
+        SFX.click();
+        document.getElementById('games-section').scrollIntoView({ behavior: 'smooth' });
+      });
+
+      document.getElementById('random-game-btn').addEventListener('click', () => {
+        SFX.click();
+        const candidates = GAMES.filter(g => g.id !== activeGameId);
+        const pick = candidates[Math.floor(Math.random() * candidates.length)];
+        openGame(pick.id);
+      });
+
+      document.getElementById('sound-toggle-btn').addEventListener('click', () => {
+        state.muted = !state.muted;
+        saveState();
+        updateSoundIcons();
+        if (!state.muted) SFX.click();
+      });
+
+      function handleSearch(val) {
+        searchQuery = val;
+        if (searchInput.value !== val) searchInput.value = val;
+        if (searchInputMobile.value !== val) searchInputMobile.value = val;
+        renderGamesGrid();
+      }
+
+      searchInput.addEventListener('input', e => handleSearch(e.target.value));
+      searchInputMobile.addEventListener('input', e => handleSearch(e.target.value));
+
+      document.getElementById('reset-filters-btn').addEventListener('click', () => {
+        SFX.click();
+        activeCategory = 'all';
+        handleSearch('');
+        renderCategories();
+      });
+
+      let resetConfirmTimer = null;
+      const resetScoresBtn = document.getElementById('reset-scores-btn');
+      resetScoresBtn.addEventListener('click', () => {
+        if (resetScoresBtn.dataset.armed === '1') {
+          clearTimeout(resetConfirmTimer);
+          resetScoresBtn.dataset.armed = '';
+          resetScoresBtn.textContent = 'تم مسح النقاط ✓';
+          resetScoresBtn.classList.remove('text-rose-500', 'font-bold');
+          state.best = {};
+          state.played = {};
+          saveState();
+          updateHeaderStats();
+          renderGamesGrid();
+          SFX.click();
+          setTimeout(() => { resetScoresBtn.textContent = 'إعادة ضبط النقاط'; }, 1800);
+          return;
+        }
+        resetScoresBtn.dataset.armed = '1';
+        resetScoresBtn.textContent = 'اضغط مجدداً لتأكيد المسح';
+        resetScoresBtn.classList.add('text-rose-500', 'font-bold');
+        clearTimeout(resetConfirmTimer);
+        resetConfirmTimer = setTimeout(() => {
+          resetScoresBtn.dataset.armed = '';
+          resetScoresBtn.textContent = 'إعادة ضبط النقاط';
+          resetScoresBtn.classList.remove('text-rose-500', 'font-bold');
+        }, 3500);
+      });
+
+      // Boot
+      loadState();
+      updateSoundIcons();
+      updateHeaderStats();
+      renderCategories();
+      renderGamesGrid();
+    })();
+  </script>
+</body>
+</html>
